@@ -22,12 +22,8 @@
             --accent: #10b981;
             --accent-dark: #059669;
             --accent-light: #34d399;
-            --accent-pale: #a7f3d0;
             --gold: #fbbf24;
-            --gold-dark: #f59e0b;
-            --blue: #38bdf8;
             --red: #ef4444;
-            --red-dark: #dc2626;
             --input-bg: rgba(0, 0, 0, 0.3);
             --input-border: rgba(255, 255, 255, 0.08);
             --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -35,66 +31,97 @@
             --radius-small: 12px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: var(--font-main);
             background: var(--bg);
             color: var(--text);
-            min-height: 100vh;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ============ SWIPE ============ */
+        #swipeContainer {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            height: 100vh;
+            width: 100vw;
+        }
+        #swipeContainer::-webkit-scrollbar { display: none; }
+
+        .swipe-screen {
+            min-width: 100vw;
+            width: 100vw;
+            height: 100vh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            overflow-y: auto;
             overflow-x: hidden;
-            padding-bottom: 40px;
+            flex-shrink: 0;
+            position: relative;
+            padding-bottom: 60px;
         }
 
-        .screen {
-            display: none;
-            animation: fadeIn 0.3s ease;
+        /* ============ DOTS ============ */
+        #dots {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            z-index: 150;
+            pointer-events: none;
+        }
+        #dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.35s;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        #dots span.active {
+            background: var(--accent);
+            width: 24px;
+            border-radius: 4px;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
         }
 
-        .screen.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .screen-header {
+        /* ============ HEADER ============ */
+        .page-header {
+            padding: 16px 20px 12px;
             position: sticky;
             top: 0;
             background: var(--bg);
-            padding: 16px 20px;
+            z-index: 10;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .page-header h1 {
+            font-size: 22px;
+            font-weight: 800;
             display: flex;
             align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid var(--card-border);
-            z-index: 100;
+            gap: 8px;
+        }
+        .page-header .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
         }
 
-        .screen-header h2 {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .btn-back {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: 10px;
-            padding: 8px 12px;
-            color: var(--text);
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        .content {
-            padding: 20px;
-        }
+        /* ============ CONTENT ============ */
+        .content { padding: 16px; }
 
         .card {
             background: var(--card-bg1);
@@ -115,11 +142,7 @@
             font-size: 16px;
             margin-bottom: 12px;
         }
-
-        .input-field:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
+        .input-field:focus { outline: none; border-color: var(--accent); }
 
         .btn-primary {
             width: 100%;
@@ -133,10 +156,7 @@
             cursor: pointer;
             margin-top: 8px;
         }
-
-        .btn-primary:active {
-            background: var(--accent-dark);
-        }
+        .btn-primary:active { background: var(--accent-dark); }
 
         .btn-secondary {
             width: 100%;
@@ -150,6 +170,20 @@
             margin-top: 8px;
         }
 
+        .btn-gold {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            border: none;
+            border-radius: var(--radius-small);
+            color: #000;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* ============ BRAND SWITCHER ============ */
         .brand-switcher {
             display: flex;
             gap: 8px;
@@ -157,7 +191,6 @@
             overflow-x: auto;
             padding-bottom: 8px;
         }
-
         .tab {
             padding: 10px 16px;
             background: var(--card-bg1);
@@ -168,7 +201,6 @@
             white-space: nowrap;
             cursor: pointer;
         }
-
         .tab.active {
             background: var(--accent);
             color: white;
@@ -184,37 +216,140 @@
             text-align: center;
             font-weight: 600;
             color: var(--accent);
+            font-size: 14px;
         }
 
-        .commission-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 12px 0;
+        /* ============ STAT CARDS ============ */
+        .stat-card {
+            background: var(--card-bg1);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
         }
-
-        .commission-row span:first-child {
+        .stat-label {
+            font-size: 13px;
             color: var(--text-muted);
-            min-width: 100px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
         }
-
-        .input-field-small {
-            width: 80px;
-            padding: 8px 12px;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            border-radius: var(--radius-small);
-            color: var(--text);
-            font-size: 16px;
-            text-align: center;
-        }
-
-        .commission-value {
-            font-weight: 700;
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
             color: var(--accent);
-            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        .stat-value.white { color: var(--text); }
+        .stat-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .stat-sub strong { color: var(--accent); }
+
+        /* ============ TABS (PAGE 3) ============ */
+        .inner-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: var(--card-bg2);
+            border-radius: var(--radius-small);
+            padding: 4px;
+        }
+        .inner-tab {
+            flex: 1;
+            padding: 10px 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .inner-tab.active {
+            background: var(--accent);
+            color: white;
         }
 
+        /* ============ SCANNER ============ */
+        .scanner-wrap {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 140px);
+            background: #000;
+            overflow: hidden;
+        }
+        #scannerVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .qr-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 3px solid var(--accent);
+            border-radius: 16px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        .qr-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+        }
+        .scanner-controls {
+            padding: 16px;
+        }
+
+        /* ============ SALE CARD ============ */
+        .sale-card {
+            background: var(--card-bg2);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-small);
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        .sale-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .sale-brand {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .sale-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .sale-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        .sale-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .sale-commission {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ============ BRAND CARD ============ */
         .brand-card {
             background: var(--card-bg2);
             border: 1px solid var(--card-border);
@@ -225,18 +360,8 @@
             justify-content: space-between;
             align-items: center;
         }
-
-        .brand-name {
-            font-weight: 600;
-            font-size: 16px;
-        }
-
-        .brand-info {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
+        .brand-name { font-weight: 600; font-size: 16px; }
+        .brand-info { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
         .btn-edit, .btn-delete {
             background: var(--card-bg1);
             border: 1px solid var(--card-border);
@@ -246,56 +371,118 @@
             cursor: pointer;
             margin-left: 4px;
         }
+        .btn-delete { color: var(--red); }
 
-        .btn-delete {
-            color: var(--red);
-        }
-
-        .sale-card {
-            background: var(--card-bg2);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            padding: 12px;
-            margin-bottom: 8px;
-        }
-
-        .sale-header {
+        /* ============ COMMISSION ROW ============ */
+        .commission-row {
             display: flex;
-            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .commission-row span:first-child {
+            color: var(--text-muted);
+            min-width: 100px;
+        }
+        .input-field-small {
+            width: 80px;
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-small);
+            color: var(--text);
+            font-size: 16px;
+            text-align: center;
+        }
+        .commission-value {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        /* ============ REPORT ============ */
+        .period-selector {
+            background: var(--card-bg1);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .date-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .date-row label {
+            min-width: 30px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .report-content {
+            background: var(--card-bg1);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+        .report-header {
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 12px;
+        }
+        .report-header h2 {
+            font-size: 20px;
             margin-bottom: 6px;
         }
-
-        .sale-brand {
-            font-size: 12px;
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .sale-date {
-            font-size: 12px;
+        .report-period {
             color: var(--text-muted);
+            font-size: 13px;
         }
-
-        .sale-name {
-            font-weight: 600;
-            margin-bottom: 4px;
+        .report-summary {
+            background: var(--card-bg2);
+            border-radius: var(--radius-small);
+            padding: 12px;
+            margin-bottom: 16px;
         }
-
-        .sale-details {
+        .report-row {
             display: flex;
             justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--card-border);
             font-size: 14px;
-            color: var(--text-muted);
         }
-
-        .sale-commission {
-            color: var(--accent);
+        .report-row:last-child { border-bottom: none; }
+        .report-row span:last-child {
             font-weight: 700;
+            color: var(--accent);
+        }
+        .brand-report-row {
+            padding: 10px 12px;
+            background: var(--card-bg2);
+            border-radius: var(--radius-small);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .report-details table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .report-details th, .report-details td {
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            text-align: left;
+        }
+        .report-details th {
+            background: var(--card-bg2);
+            font-weight: 600;
         }
 
+        /* ============ TOAST ============ */
         .toast {
             position: fixed;
-            bottom: 100px;
+            top: 20px;
             left: 50%;
             transform: translateX(-50%);
             background: var(--card-bg1);
@@ -304,531 +491,426 @@
             padding: 12px 20px;
             font-size: 14px;
             z-index: 3000;
-            animation: slideUp 0.3s ease;
+            animation: slideDown 0.3s ease;
+            max-width: 90%;
+            text-align: center;
         }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translate(-50%, 20px); }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
             to { opacity: 1; transform: translate(-50%, 0); }
         }
-
         .toast.success { border-color: var(--accent); color: var(--accent); }
         .toast.error { border-color: var(--red); color: var(--red); }
         .toast.warn { border-color: var(--gold); color: var(--gold); }
 
-        /* Стили для печати на A4 */
+        /* ============ MODAL ============ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1500;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: var(--bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* ============ PREMIUM SCREEN ============ */
+        #premiumOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            overflow-y: auto;
+        }
+        #premiumOverlay.active { display: flex; }
+        .premium-card {
+            background: var(--card-bg1);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 380px;
+            margin-top: 20px;
+        }
+        .premium-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 8px 0;
+        }
+        .premium-price small {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ============ PRINT ============ */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            
-            #reportContent, #reportContent * {
-                visibility: visible;
-            }
-            
-            #reportContent {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
                 position: absolute;
-                left: 0;
-                top: 0;
+                left: 0; top: 0;
                 width: 100%;
                 background: white;
                 color: black;
                 padding: 20mm;
             }
-            
-            #btnPrintReport {
-                display: none;
-            }
-            
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 10pt;
-            }
-            
-            th, td {
-                border: 1px solid #000;
-                padding: 4px 8px;
-                text-align: left;
-            }
-            
-            th {
-                background: #f0f0f0;
-                font-weight: bold;
-            }
-            
-            h1 {
-                font-size: 18pt;
-                margin-bottom: 10px;
-                color: #000;
-            }
-            
-            h3 {
-                font-size: 12pt;
-                margin-top: 15px;
-                margin-bottom: 8px;
-                color: #000;
-            }
-            
-            .report-period {
-                font-size: 11pt;
-                color: #555;
-                margin-bottom: 20px;
-            }
-            
-            .report-summary {
-                margin: 15px 0;
-                padding: 10px;
-                border: 1px solid #ccc;
-                background: #fafafa;
-            }
-            
-            .report-row {
-                display: flex;
-                justify-content: space-between;
-                margin: 5px 0;
-                font-size: 11pt;
-                color: #000;
-            }
-            
-            .brand-report-row {
-                margin: 5px 0;
-                font-size: 10pt;
-                color: #000;
-            }
-            
-            table {
-                page-break-inside: auto;
-            }
-            
-            tr {
-                page-break-inside: avoid;
-                page-break-after: auto;
-            }
+            table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+            th, td { border: 1px solid #000; padding: 4px 8px; text-align: left; }
+            th { background: #f0f0f0; font-weight: bold; }
+            h1, h2, h3 { color: #000; }
+            .report-row, .brand-report-row { color: #000; }
         }
 
-        .period-selector {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .date-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .date-row label {
-            min-width: 40px;
-            color: var(--text-muted);
-        }
-
-        .report-content {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 20px;
-        }
-
-        .report-header {
+        .empty-state {
             text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 15px;
-        }
-
-        .report-header h1 {
-            font-size: 24px;
-            margin: 0 0 8px 0;
-        }
-
-        .report-period {
             color: var(--text-muted);
+            padding: 40px 20px;
             font-size: 14px;
-        }
-
-        .report-summary {
-            background: var(--card-bg2);
-            border-radius: var(--radius-small);
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-
-        .report-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--card-border);
-        }
-
-        .report-row:last-child {
-            border-bottom: none;
-        }
-
-        .report-row span:last-child {
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .report-by-brand {
-            margin-bottom: 20px;
-        }
-
-        .brand-report-row {
-            padding: 8px 12px;
-            background: var(--card-bg2);
-            border-radius: var(--radius-small);
-            margin-bottom: 8px;
-        }
-
-        .report-details table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        .report-details th,
-        .report-details td {
-            border: 1px solid var(--card-border);
-            padding: 8px;
-            text-align: left;
-        }
-
-        .report-details th {
-            background: var(--card-bg2);
-            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
-<!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
-<div id="screen-main" class="screen active">
-    <div class="screen-header">
-        <h2>📊 Трекер продаж</h2>
-    </div>
-    
-    <div class="content">
-        <div id="brandTabs" class="brand-switcher"></div>
-        
-        <div id="brandLabel" class="brand-indicator">Выберите бренд</div>
-        
-        <div class="card">
-            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                <span style="color:var(--text-muted);font-size:13px;">Сегодня</span>
-                <span id="todayDate" style="color:var(--text-muted);font-size:13px;"></span>
+<div id="swipeContainer">
+
+    <!-- ============ СТРАНИЦА 1: ГЛАВНАЯ ============ -->
+    <div class="swipe-screen" id="page-home">
+        <div class="page-header">
+            <h1>📊 Трекер продаж</h1>
+            <div class="subtitle" id="headerDate"></div>
+        </div>
+        <div class="content">
+            <div id="brandTabs" class="brand-switcher"></div>
+            <div id="brandLabel" class="brand-indicator">Добавьте бренд в настройках</div>
+
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>Сегодня</span>
+                    <span id="todayDate"></span>
+                </div>
+                <div class="stat-value" id="todaySum">0 ₽</div>
+                <div class="stat-sub">
+                    <span id="todayCount">0</span> продаж · Отчисления: <strong id="todayCommission">0 ₽</strong>
+                </div>
             </div>
-            <div style="font-size:28px;font-weight:800;color:var(--accent);" id="todaySum">0 ₽</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
-                <span id="todayCount">0</span> продаж · Отчисления: <span id="todayCommission" style="color:var(--accent);font-weight:700;">0 ₽</span>
+
+            <div class="stat-card">
+                <div class="stat-label"><span>Месяц</span></div>
+                <div class="stat-value white" id="monthSum">0 ₽</div>
+                <div class="stat-sub">
+                    <span id="monthCount">0</span> продаж · Отчисления: <strong id="monthCommission">0 ₽</strong>
+                </div>
+            </div>
+
+            <button class="btn-gold" id="btnBuyPro">👑 Купить Pro — от 99 ₽/мес</button>
+            <div id="premiumStatus" style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- ============ СТРАНИЦА 2: СКАНЕР ============ -->
+    <div class="swipe-screen" id="page-scanner">
+        <div class="page-header">
+            <h1>📷 Сканер</h1>
+            <div class="subtitle">Наведите на QR-код ценника</div>
+        </div>
+        <div style="padding:0;">
+            <div class="scanner-wrap">
+                <video id="scannerVideo" autoplay playsinline muted></video>
+                <canvas id="scannerCanvas" style="display:none;"></canvas>
+                <div class="qr-frame"></div>
+                <div class="qr-hint">Наведите камеру на QR-код ценника</div>
+            </div>
+            <div class="scanner-controls">
+                <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;">
+                <button class="btn-secondary" id="btnTakePhoto">📸 Сделать фото ценника</button>
+                <div class="card" style="margin-top:12px;">
+                    <div style="color:var(--text-muted);font-size:13px;margin-bottom:8px;">Или введите данные вручную:</div>
+                    <input type="text" id="manualInput" class="input-field" placeholder="Например: Холодильник Haier 12345678 50000 руб">
+                    <button class="btn-secondary" id="btnManualScan">Обработать текст</button>
+                </div>
             </div>
         </div>
-        
-        <div class="card">
-            <div style="color:var(--text-muted);font-size:13px;margin-bottom:8px;">Месяц</div>
-            <div style="font-size:28px;font-weight:800;color:var(--text);" id="monthSum">0 ₽</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
-                <span id="monthCount">0</span> продаж · Отчисления: <span id="monthCommission" style="color:var(--accent);font-weight:700;">0 ₽</span>
+    </div>
+
+    <!-- ============ СТРАНИЦА 3: ИСТОРИЯ / ОТЧЁТ / НАСТРОЙКИ ============ -->
+    <div class="swipe-screen" id="page-more">
+        <div class="page-header">
+            <h1>📋 Меню</h1>
+        </div>
+        <div class="content">
+            <div class="inner-tabs">
+                <div class="inner-tab active" data-tab="history">История</div>
+                <div class="inner-tab" data-tab="report">Отчёт</div>
+                <div class="inner-tab" data-tab="settings">Настройки</div>
+            </div>
+
+            <!-- TAB: ИСТОРИЯ -->
+            <div id="tab-history">
+                <div id="historyList"></div>
+            </div>
+
+            <!-- TAB: ОТЧЁТ -->
+            <div id="tab-report" style="display:none;">
+                <div class="period-selector">
+                    <div class="date-row">
+                        <label>С:</label>
+                        <input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0;">
+                    </div>
+                    <div class="date-row">
+                        <label>По:</label>
+                        <input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0;">
+                    </div>
+                    <button class="btn-primary" id="btnGenerateReport">Сформировать отчёт</button>
+                </div>
+                <div id="reportContent" class="report-content" style="display:none;">
+                    <div id="printArea">
+                        <div class="report-header">
+                            <h2>Отчёт о продажах</h2>
+                            <div class="report-period" id="reportPeriodText"></div>
+                        </div>
+                        <div class="report-summary">
+                            <div class="report-row"><span>Всего продаж:</span><span id="reportTotalSales">0</span></div>
+                            <div class="report-row"><span>Общая сумма:</span><span id="reportTotalSum">0 ₽</span></div>
+                            <div class="report-row"><span>Отчисления:</span><span id="reportTotalCommission">0 ₽</span></div>
+                        </div>
+                        <div class="report-by-brand">
+                            <h3 style="margin-bottom:8px;">По брендам:</h3>
+                            <div id="reportBrandsList"></div>
+                        </div>
+                        <div class="report-details">
+                            <h3 style="margin-bottom:8px;">Детализация:</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Дата</th><th>Бренд</th><th>Артикул</th>
+                                        <th>Товар</th><th>Сумма</th><th>%</th><th>Отчисл.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="btnPrintReport" style="margin-top:12px;">🖨 Печать / PDF</button>
+                </div>
+            </div>
+
+            <!-- TAB: НАСТРОЙКИ -->
+            <div id="tab-settings" style="display:none;">
+                <div class="card" style="border-color:var(--accent);">
+                    <h3 style="margin-bottom:8px;color:var(--accent);font-size:15px;">👑 Статус</h3>
+                    <div id="premiumStatusText" style="font-size:13px;color:var(--text-muted);"></div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:12px;font-size:15px;">Мои бренды</h3>
+                    <div id="brandsList"></div>
+                    <button class="btn-secondary" id="btnAddBrand">+ Добавить бренд</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:12px;font-size:15px;">Данные</h3>
+                    <button class="btn-secondary" id="btnBackup">💾 Создать резервную копию</button>
+                    <button class="btn-secondary" id="btnRestore">📥 Восстановить из копии</button>
+                    <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:8px;font-size:15px;">О приложении</h3>
+                    <div style="color:var(--text-muted);font-size:12px;line-height:1.5;">
+                        Версия: 3.0<br>
+                        Трекер продаж для промоутеров<br>
+                        Поддержка: <a href="mailto:Regionalbarnaul@yandex.ru" style="color:var(--accent);">Regionalbarnaul@yandex.ru</a>
+                    </div>
+                </div>
             </div>
         </div>
-        
-        <button id="btnScan" class="btn-primary">📷 Сканировать ценник</button>
-        <button id="btnHistory" class="btn-secondary">📋 История продаж</button>
-        <button id="btnReport" class="btn-secondary">📄 Сформировать отчёт</button>
-        <button id="btnSettings" class="btn-secondary">⚙️ Настройки</button>
     </div>
+
 </div>
 
-<!-- ============ ЭКРАН СКАНЕРА ============ -->
-<div id="screen-scanner" class="screen">
-    <div class="screen-header">
-        <button id="scannerBack" class="btn-back">←</button>
-        <h2>Сканер</h2>
-    </div>
-    
-    <div class="content">
-        <div class="card">
-            <video id="scannerVideo" style="width:100%;border-radius:var(--radius-small);background:#000;" autoplay playsinline></video>
-            <canvas id="scannerCanvas" style="display:none;"></canvas>
-            <div style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:12px;">
-                Наведите камеру на QR-код ценника
-            </div>
-        </div>
-        
-        <div class="card">
-            <div style="color:var(--text-muted);font-size:13px;margin-bottom:8px;">Или введите данные вручную:</div>
-            <input type="text" id="manualInput" class="input-field" placeholder="Вставьте текст с ценника">
-            <button id="btnManualScan" class="btn-secondary">Обработать</button>
-        </div>
-    </div>
+<!-- ============ DOTS ============ -->
+<div id="dots">
+    <span data-page="0" class="active"></span>
+    <span data-page="1"></span>
+    <span data-page="2"></span>
 </div>
 
-<!-- ============ ЭКРАН ДОБАВЛЕНИЯ ПРОДАЖИ ============ -->
-<div id="screen-add" class="screen">
-    <div class="screen-header">
-        <button id="addBack" class="btn-back">←</button>
-        <h2>Новая продажа</h2>
-    </div>
-    
-    <div class="content">
+<!-- ============ МОДАЛКА: ДОБАВЛЕНИЕ ПРОДАЖИ ============ -->
+<div class="modal-overlay" id="modalAddSale">
+    <div class="modal-card">
+        <h2 style="margin-bottom:16px;">Новая продажа</h2>
         <div id="addBrandLabel" class="brand-indicator">Бренд не выбран</div>
-        
         <input type="text" id="inputArt" class="input-field" placeholder="Артикул">
         <input type="text" id="inputName" class="input-field" placeholder="Название товара">
         <input type="number" id="inputSum" class="input-field" placeholder="Сумма продажи" step="0.01">
-        
         <div class="commission-row">
             <span>Процент:</span>
             <input type="number" id="inputPercent" class="input-field-small" placeholder="%" step="0.1" readonly>
             <span>%</span>
         </div>
-        
         <div class="commission-row">
             <span>Отчисления:</span>
             <span id="commissionPreview" class="commission-value">0.00 ₽</span>
         </div>
-        
         <input type="date" id="inputDate" class="input-field">
-        
-        <button id="btnSaveSale" class="btn-primary">Сохранить продажу</button>
+        <button class="btn-primary" id="btnSaveSale">Сохранить продажу</button>
+        <button class="btn-secondary" id="btnCancelSale">Отмена</button>
     </div>
 </div>
 
-<!-- ============ ЭКРАН ИСТОРИИ ============ -->
-<div id="screen-history" class="screen">
-    <div class="screen-header">
-        <button id="historyBack" class="btn-back">←</button>
-        <h2>История продаж</h2>
-    </div>
-    
-    <div class="content">
-        <div id="historyList"></div>
-    </div>
-</div>
-
-<!-- ============ ЭКРАН ОТЧЁТОВ ============ -->
-<div id="screen-report" class="screen">
-    <div class="screen-header">
-        <button id="reportBack" class="btn-back">←</button>
-        <h2>Отчёт</h2>
-    </div>
-    
-    <div class="content">
-        <div class="period-selector">
-            <div class="date-row">
-                <label>С:</label>
-                <input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0;">
-            </div>
-            <div class="date-row">
-                <label>По:</label>
-                <input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0;">
-            </div>
-            <button id="btnGenerateReport" class="btn-primary">Сформировать отчёт</button>
-        </div>
-        
-        <div id="reportContent" class="report-content" style="display:none;">
-            <div class="report-header">
-                <h1>Отчёт о продажах</h1>
-                <div class="report-period" id="reportPeriodText"></div>
-            </div>
-            
-            <div class="report-summary">
-                <div class="report-row">
-                    <span>Всего продаж:</span>
-                    <span id="reportTotalSales">0</span>
-                </div>
-                <div class="report-row">
-                    <span>Общая сумма:</span>
-                    <span id="reportTotalSum">0 ₽</span>
-                </div>
-                <div class="report-row">
-                    <span>Отчисления:</span>
-                    <span id="reportTotalCommission">0 ₽</span>
-                </div>
-            </div>
-            
-            <div class="report-by-brand">
-                <h3>По брендам:</h3>
-                <div id="reportBrandsList"></div>
-            </div>
-            
-            <div class="report-details">
-                <h3>Детализация:</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Дата</th>
-                            <th>Бренд</th>
-                            <th>Артикул</th>
-                            <th>Товар</th>
-                            <th>Сумма</th>
-                            <th>%</th>
-                            <th>Отчисл.</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportTableBody"></tbody>
-                </table>
-            </div>
-            
-            <button id="btnPrintReport" class="btn-primary">🖨 Печать</button>
-        </div>
-    </div>
-</div>
-
-<!-- ============ ЭКРАН НАСТРОЕК ============ -->
-<div id="screen-settings" class="screen">
-    <div class="screen-header">
-        <button id="settingsBack" class="btn-back">←</button>
-        <h2>Настройки</h2>
-    </div>
-    
-    <div class="content">
-        <div class="card" style="border-color: var(--accent);">
-            <h3 style="margin-bottom:12px;color:var(--accent);">👑 Статус аккаунта</h3>
-            <div id="premiumStatusText" style="font-size:14px;color:var(--text-muted);"></div>
-        </div>
-        
-        <div class="card">
-            <h3 style="margin-bottom:12px;">Мои бренды</h3>
-            <div id="brandsList"></div>
-            <button id="btnAddBrand" class="btn-secondary">+ Добавить бренд</button>
-        </div>
-        
-        <div class="card">
-            <h3 style="margin-bottom:12px;">Данные</h3>
-            <button id="btnBackup" class="btn-secondary">💾 Создать резервную копию</button>
-            <button id="btnRestore" class="btn-secondary">📥 Восстановить из копии</button>
-            <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
-        </div>
-        
-        <div class="card">
-            <h3 style="margin-bottom:12px;">О приложении</h3>
-            <div style="color:var(--text-muted);font-size:13px;">
-                Версия: 3.0<br>
-                Трекер продаж для промоутеров<br>
-                Поддержка: <a href="mailto:Regionalbarnaul@yandex.ru" style="color:var(--accent);">Regionalbarnaul@yandex.ru</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ============ ЭКРАН ПРЕМИУМ / АКТИВАЦИЯ ============ -->
-<div id="screen-premium" style="position:fixed;inset:0;background:var(--bg);z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;overflow-y:auto;">
-    <div style="font-size:64px;margin-bottom:20px;">👑</div>
-    <h2 style="margin-bottom:10px;">Тестовый период завершён</h2>
-    <p style="color:var(--text-muted);margin-bottom:30px;font-size:15px;line-height:1.5;">
-        Разблокируйте неограниченный доступ, мультибрендовость и формирование отчётов.
-    </p>
-    
-    <div class="card" style="width:100%;max-width:380px;border-color:var(--accent);">
-        <div style="font-size:28px;font-weight:800;color:var(--accent);margin-bottom:20px;">490 ₽ <span style="font-size:14px;color:var(--text-muted);font-weight:400;">/ навсегда</span></div>
-        
-        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20Продаж&body=Здравствуйте!%20Хочу%20приобрести%20ключ%20активации%20Pro-версии%20Трекера%20продаж." class="btn-primary" style="text-decoration:none;display:block;text-align:center;margin-bottom:16px;">
-            ✉️ Написать для покупки ключа
-        </a>
-        
-        <div style="border-top:1px solid var(--card-border);margin:16px 0;"></div>
-        
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;text-align:left;">Уже есть ключ? Введите его:</div>
-        <input type="text" id="activationKeyInput" class="input-field" placeholder="PRO-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;text-align:center;font-size:16px;letter-spacing:1px;margin-bottom:12px;">
-        <button id="btnActivate" class="btn-secondary">Активировать</button>
-    </div>
-    
-    <div style="margin-top:20px;font-size:12px;color:var(--text-dim);">
-        Поддержка: <a href="mailto:Regionalbarnaul@yandex.ru" style="color:var(--accent);text-decoration:none;">Regionalbarnaul@yandex.ru</a>
-    </div>
-</div>
-
-<!-- ============ МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ БРЕНДА ============ -->
-<div id="brandModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1500;align-items:center;justify-content:center;padding:20px;">
-    <div class="card" style="max-width:400px;width:100%;margin:auto;">
+<!-- ============ МОДАЛКА: БРЕНД ============ -->
+<div class="modal-overlay" id="modalBrand">
+    <div class="modal-card">
         <h3 style="margin-bottom:16px;" id="brandModalTitle">Новый бренд</h3>
         <input type="text" id="brandModalName" class="input-field" placeholder="Название (например, Haier)">
         <input type="number" id="brandModalSalary" class="input-field" placeholder="Оклад (₽)" step="100">
         <input type="number" id="brandModalPercent" class="input-field" placeholder="Процент отчислений (%)" step="0.1">
-        <input type="number" id="brandModalGoal" class="input-field" placeholder="План продаж на месяц (₽)" step="1000">
-        <button id="brandModalSave" class="btn-primary">Сохранить</button>
-        <button id="brandModalCancel" class="btn-secondary">Отмена</button>
+        <input type="number" id="brandModalGoal" class="input-field" placeholder="План на месяц (₽)" step="1000">
+        <button class="btn-primary" id="brandModalSave">Сохранить</button>
+        <button class="btn-secondary" id="brandModalCancel">Отмена</button>
     </div>
 </div>
 
-<!-- ============ МОДАЛЬНОЕ ОКНО БЭКАПА ============ -->
-<div id="backupModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1500;align-items:center;justify-content:center;padding:20px;">
-    <div class="card" style="max-width:500px;width:100%;margin:auto;">
+<!-- ============ МОДАЛКА: БЭКАП ============ -->
+<div class="modal-overlay" id="modalBackup">
+    <div class="modal-card">
         <h3 style="margin-bottom:16px;">Резервная копия</h3>
-        <textarea id="backupText" class="input-field" rows="8" readonly style="font-size:11px;"></textarea>
-        <button id="btnCopyBackup" class="btn-primary">📋 Скопировать</button>
-        <button id="btnDownloadBackup" class="btn-secondary">💾 Скачать файл</button>
-        <button id="btnCloseBackup" class="btn-secondary">Закрыть</button>
+        <textarea id="backupText" class="input-field" rows="6" readonly style="font-size:11px;"></textarea>
+        <button class="btn-primary" id="btnCopyBackup">📋 Скопировать</button>
+        <button class="btn-secondary" id="btnDownloadBackup">💾 Скачать файл</button>
+        <button class="btn-secondary" id="btnCloseBackup">Закрыть</button>
     </div>
+</div>
+
+<!-- ============ ЭКРАН PREMIUM ============ -->
+<div id="premiumOverlay">
+    <div style="font-size:64px;margin-bottom:16px;">👑</div>
+    <h2 style="margin-bottom:8px;">Разблокируйте Pro</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;line-height:1.5;max-width:320px;">
+        Неограниченный доступ, мультибрендовость, отчёты и сканирование без ограничений.
+    </p>
+
+    <div class="premium-card">
+        <div style="font-size:13px;color:var(--text-muted);">Подписка</div>
+        <div class="premium-price">99 ₽ <small>/ месяц</small></div>
+        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20подписки%20Трекер%20(99%20руб%2Fмес)&body=Здравствуйте!%20Хочу%20оформить%20подписку%20на%20Трекер%20продаж%20за%2099%20рублей%20в%20месяц." class="btn-primary" style="text-decoration:none;display:block;text-align:center;">
+            ✉️ Оформить подписку
+        </a>
+    </div>
+
+    <div class="premium-card" style="margin-top:12px;border-color:var(--gold);">
+        <div style="font-size:13px;color:var(--gold);">Годовой ключ (выгодно)</div>
+        <div class="premium-price" style="color:var(--gold);">490 ₽ <small>/ навсегда</small></div>
+        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20(490%20руб)&body=Здравствуйте!%20Хочу%20приобрести%20ключ%20активации%20Pro-версии%20Трекера%20продаж%20за%20490%20рублей." class="btn-gold" style="text-decoration:none;display:block;text-align:center;">
+            ✉️ Купить ключ на год
+        </a>
+    </div>
+
+    <div class="premium-card" style="margin-top:12px;">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Уже есть ключ?</div>
+        <input type="text" id="activationKeyInput" class="input-field" placeholder="PRO-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;text-align:center;font-size:15px;letter-spacing:1px;">
+        <button class="btn-secondary" id="btnActivate">Активировать</button>
+    </div>
+
+    <button class="btn-secondary" id="btnClosePremium" style="margin-top:16px;max-width:380px;width:100%;">Продолжить в тестовом режиме</button>
 </div>
 
 <script>
-// ============ ИНИЦИАЛИЗАЦИЯ ДАННЫХ ============
+// ============ ДАННЫЕ ============
 let appSettings = JSON.parse(localStorage.getItem('appSettings') || '{"brands":[]}');
 let sales = JSON.parse(localStorage.getItem('sales') || '[]');
 let currentBrandId = localStorage.getItem('currentBrandId') || null;
-
-if (!appSettings.brands) {
-    appSettings.brands = [];
-    saveSettings();
-}
-
-function saveSettings() {
-    localStorage.setItem('appSettings', JSON.stringify(appSettings));
-}
-
-function saveSales() {
-    localStorage.setItem('sales', JSON.stringify(sales));
-}
-
-function getCurrentBrand() {
-    if (!currentBrandId) {
-        if (appSettings.brands.length > 0) {
-            currentBrandId = appSettings.brands[0].id;
-            localStorage.setItem('currentBrandId', currentBrandId);
-        } else {
-            return null;
-        }
-    }
-    return appSettings.brands.find(b => b.id === currentBrandId) || appSettings.brands[0];
-}
-
-function switchBrand(brandId) {
-    currentBrandId = brandId;
-    localStorage.setItem('currentBrandId', brandId);
-    renderBrandTabs();
-    renderMainScreen();
-}
-
-// ============ ЛОГИКА ТЕСТОВОГО ПЕРИОДА ============
-const TRIAL_DAYS = 3;
 let appState = JSON.parse(localStorage.getItem('appState') || '{}');
 
+if (!appSettings.brands) { appSettings.brands = []; saveSettings(); }
 if (!appState.firstLaunchDate) {
     appState.firstLaunchDate = Date.now();
     appState.isPremium = false;
     localStorage.setItem('appState', JSON.stringify(appState));
 }
 
+const TRIAL_DAYS = 3;
+const KEY_SECRET = "SALES_TRACKER_2024_SECRET";
+
+function saveSettings() { localStorage.setItem('appSettings', JSON.stringify(appSettings)); }
+function saveSales() { localStorage.setItem('sales', JSON.stringify(sales)); }
+
+function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function currentMonth() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function formatMoney(num) {
+    return num.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
+}
+
+function showToast(msg, type = 'success') {
+    const old = document.querySelector('.toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+}
+
+// ============ БРЕНДЫ ============
+function getCurrentBrand() {
+    if (!currentBrandId) {
+        if (appSettings.brands.length > 0) {
+            currentBrandId = appSettings.brands[0].id;
+            localStorage.setItem('currentBrandId', currentBrandId);
+        } else return null;
+    }
+    return appSettings.brands.find(b => b.id === currentBrandId) || appSettings.brands[0];
+}
+function switchBrand(id) {
+    currentBrandId = id;
+    localStorage.setItem('currentBrandId', id);
+    renderBrandTabs();
+    renderMainScreen();
+}
+
+// ============ PREMIUM ============
 function checkAccess() {
     if (appState.isPremium) return true;
-    const now = Date.now();
-    const diffDays = (now - appState.firstLaunchDate) / (1000 * 60 * 60 * 24);
-    return diffDays <= TRIAL_DAYS;
+    const diff = (Date.now() - appState.firstLaunchDate) / (1000 * 60 * 60 * 24);
+    return diff <= TRIAL_DAYS;
 }
-
-function showPremiumScreen() {
-    document.getElementById('screen-premium').style.display = 'flex';
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+function showPremium() {
+    document.getElementById('premiumOverlay').classList.add('active');
 }
-
-// ============ ГЕНЕРАТОР И ВАЛИДАТОР КЛЮЧЕЙ ============
-const KEY_SECRET = "SALES_TRACKER_2024_SECRET";
+function hidePremium() {
+    document.getElementById('premiumOverlay').classList.remove('active');
+}
 
 function generateChecksum(data) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -840,118 +922,92 @@ function generateChecksum(data) {
     }
     let checksum = '';
     const absHash = Math.abs(hash);
-    for (let i = 0; i < 4; i++) {
-        checksum += chars.charAt((absHash >> (i * 5)) & 31);
-    }
+    for (let i = 0; i < 4; i++) checksum += chars.charAt((absHash >> (i * 5)) & 31);
     return checksum;
 }
-
 function validateKey(key) {
     if (!key || typeof key !== 'string') return false;
-    const cleanKey = key.trim().toUpperCase();
+    const clean = key.trim().toUpperCase();
     const pattern = /^PRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
-    if (!pattern.test(cleanKey)) return false;
-    const parts = cleanKey.split('-');
+    if (!pattern.test(clean)) return false;
+    const parts = clean.split('-');
     const data = parts.slice(1, 4).join('-');
-    const checksum = parts[4];
-    return checksum === generateChecksum(data);
+    return parts[4] === generateChecksum(data);
 }
-
 function activatePro(key) {
-    const cleanKey = key.trim().toUpperCase();
-    if (!validateKey(cleanKey)) {
-        showToast('Неверный ключ активации', 'error');
-        return;
-    }
+    const clean = key.trim().toUpperCase();
+    if (!validateKey(clean)) { showToast('Неверный ключ', 'error'); return; }
     appState.isPremium = true;
     appState.activatedAt = Date.now();
-    appState.activationKey = cleanKey;
+    appState.activationKey = clean;
     localStorage.setItem('appState', JSON.stringify(appState));
-    document.getElementById('screen-premium').style.display = 'none';
-    document.getElementById('screen-main').classList.add('active');
-    showToast('Pro-версия активирована!', 'success');
-    renderMainScreen();
+    hidePremium();
     updatePremiumStatus();
+    showToast('Pro активирован!', 'success');
+    renderMainScreen();
 }
 
-// ============ УТИЛИТЫ ============
-function today() {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-
-function currentMonth() {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-}
-
-function formatDate(dateStr) {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-
-function formatMoney(num) {
-    return num.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
-}
-
-function showToast(message, type = 'success') {
-    const existing = document.querySelector('.toast');
-    if (existing) existing.remove();
-    const toast = document.createElement('div');
-    toast.className = 'toast ' + type;
-    toast.textContent = message;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 2500);
-}
-
-// ============ РЕНДЕР ГЛАВНОГО ЭКРАНА ============
+// ============ РЕНДЕР ГЛАВНОЙ ============
 function renderBrandTabs() {
-    const container = document.getElementById('brandTabs');
-    if (!container) return;
+    const c = document.getElementById('brandTabs');
+    if (!c) return;
     if (appSettings.brands.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Добавьте бренд в настройках</div>';
+        c.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Добавьте бренд в настройках</div>';
         return;
     }
-    container.innerHTML = appSettings.brands.map(brand => `
-        <button class="tab ${brand.id === currentBrandId ? 'active' : ''}" onclick="switchBrand('${brand.id}')">
-            ${brand.name}
-        </button>
-    `).join('');
+    c.innerHTML = appSettings.brands.map(b =>
+        `<button class="tab ${b.id === currentBrandId ? 'active' : ''}" onclick="switchBrand('${b.id}')">${b.name}</button>`
+    ).join('');
 }
 
 function renderMainScreen() {
     const brand = getCurrentBrand();
-    const brandLabel = document.getElementById('brandLabel');
-    
+    const label = document.getElementById('brandLabel');
     if (brand) {
-        brandLabel.textContent = `${brand.name} · Отчисления: ${brand.percent}%`;
-        brandLabel.style.display = 'block';
+        label.textContent = `${brand.name} · Отчисления: ${brand.percent}%`;
+        label.style.display = 'block';
     } else {
-        brandLabel.textContent = 'Добавьте бренд в настройках';
+        label.textContent = 'Добавьте бренд в настройках';
     }
-    
+
     const todayStr = today();
+    document.getElementById('headerDate').textContent = formatDate(todayStr);
     document.getElementById('todayDate').textContent = formatDate(todayStr);
-    
+
     const todaySales = sales.filter(s => s.date === todayStr && s.brandId === currentBrandId && !s.isAD);
-    const todaySum = todaySales.reduce((sum, s) => sum + s.sum, 0);
-    const todayComm = todaySales.reduce((sum, s) => sum + s.commission, 0);
-    
+    const todaySum = todaySales.reduce((s, x) => s + x.sum, 0);
+    const todayComm = todaySales.reduce((s, x) => s + x.commission, 0);
     document.getElementById('todaySum').textContent = formatMoney(todaySum);
     document.getElementById('todayCount').textContent = todaySales.length;
     document.getElementById('todayCommission').textContent = formatMoney(todayComm);
-    
+
     const monthStr = currentMonth();
     const monthSales = sales.filter(s => s.date.indexOf(monthStr) === 0 && s.brandId === currentBrandId && !s.isAD);
-    const monthSum = monthSales.reduce((sum, s) => sum + s.sum, 0);
-    const monthComm = monthSales.reduce((sum, s) => sum + s.commission, 0);
-    
+    const monthSum = monthSales.reduce((s, x) => s + x.sum, 0);
+    const monthComm = monthSales.reduce((s, x) => s + x.commission, 0);
     document.getElementById('monthSum').textContent = formatMoney(monthSum);
     document.getElementById('monthCount').textContent = monthSales.length;
     document.getElementById('monthCommission').textContent = formatMoney(monthComm);
+
+    updatePremiumStatus();
 }
 
-// ============ СКАНЕР QR ============
+function updatePremiumStatus() {
+    const el = document.getElementById('premiumStatus');
+    const el2 = document.getElementById('premiumStatusText');
+    let html = '';
+    if (appState.isPremium) {
+        html = '<span style="color:var(--accent);">✅ Pro активен</span>';
+    } else {
+        const daysLeft = Math.ceil(TRIAL_DAYS - ((Date.now() - appState.firstLaunchDate) / (1000 * 60 * 60 * 24)));
+        if (daysLeft > 0) html = `⏳ Тест: осталось <strong style="color:var(--accent);">${daysLeft} дн.</strong>`;
+        else html = '<span style="color:var(--red);">❌ Тест завершён</span>';
+    }
+    if (el) el.innerHTML = html;
+    if (el2) el2.innerHTML = html + (appState.isPremium ? '<br>Доступ открыт навсегда.' : '');
+}
+
+// ============ СКАНЕР ============
 let scannerStream = null;
 let scannerInterval = null;
 
@@ -959,174 +1015,179 @@ function startScanner() {
     const video = document.getElementById('scannerVideo');
     const canvas = document.getElementById('scannerCanvas');
     const ctx = canvas.getContext('2d');
-    
-    navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } 
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Камера не поддерживается', 'error');
+        return;
+    }
+
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
     }).then(stream => {
         scannerStream = stream;
         video.srcObject = stream;
         video.play();
-        
+        video.onloadedmetadata = () => video.play();
+
         scannerInterval = setInterval(() => {
             if (video.readyState === video.HAVE_ENOUGH_DATA) {
                 canvas.width = video.videoWidth;
                 canvas.height = video.videoHeight;
                 ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(imageData.data, imageData.width, imageData.height);
-                if (code) {
+                const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+                if (code && code.data) {
                     stopScanner();
+                    if (navigator.vibrate) navigator.vibrate(100);
                     handleScanResult(code.data);
                 }
             }
-        }, 300);
+        }, 200);
     }).catch(err => {
-        showToast('Ошибка камеры: ' + err.message, 'error');
+        console.error('Camera error:', err);
+        if (err.name === 'NotAllowedError') showToast('Разрешите доступ к камере в настройках браузера', 'error');
+        else if (err.name === 'NotFoundError') showToast('Камера не найдена', 'error');
+        else showToast('Ошибка камеры: ' + err.message, 'error');
     });
 }
 
 function stopScanner() {
-    if (scannerInterval) {
-        clearInterval(scannerInterval);
-        scannerInterval = null;
-    }
-    if (scannerStream) {
-        scannerStream.getTracks().forEach(t => t.stop());
-        scannerStream = null;
-    }
+    if (scannerInterval) { clearInterval(scannerInterval); scannerInterval = null; }
+    if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+    const video = document.getElementById('scannerVideo');
+    if (video) video.srcObject = null;
 }
 
-// ============ ПАРСЕР ЦЕННИКА ============
+// ============ ПАРСЕР QR (УЛУЧШЕННЫЙ) ============
 function parsePriceTagData(text) {
     const result = { art: '', name: '', price: 0 };
-    const cleanText = text.trim();
+    if (!text || !text.trim()) return result;
+    const clean = text.trim();
 
-    if (cleanText.startsWith('{') && cleanText.endsWith('}')) {
+    // 1. JSON
+    if (clean.startsWith('{') && clean.endsWith('}')) {
         try {
-            const obj = JSON.parse(cleanText);
+            const obj = JSON.parse(clean);
             if (obj.art) result.art = String(obj.art);
             if (obj.name) result.name = String(obj.name);
-            if (obj.price) result.price = parseFloat(obj.price);
+            if (obj.price) result.price = parseFloat(String(obj.price).replace(',', '.'));
+            if (obj.sum) result.price = parseFloat(String(obj.sum).replace(',', '.'));
+            if (obj.cost) result.price = parseFloat(String(obj.cost).replace(',', '.'));
             return result;
         } catch (e) {}
     }
 
-    if (cleanText.startsWith('http://') || cleanText.startsWith('https://')) {
-        const urlArtMatch = cleanText.match(/\/(\d{6,8})\//) || cleanText.match(/id=(\d{6,8})/);
-        if (urlArtMatch) result.art = urlArtMatch[1];
+    // 2. URL
+    if (clean.startsWith('http://') || clean.startsWith('https://')) {
+        const m = clean.match(/\/(\d{6,8})\//) || clean.match(/id=(\d{6,8})/i) || clean.match(/p=(\d{6,8})/i);
+        if (m) result.art = m[1];
         return result;
     }
 
-    const artMatch = cleanText.match(/\b(\d{6,8})\b/);
-    if (artMatch) result.art = artMatch[1];
-
-    const priceMatch = cleanText.match(/(\d{1,3}(?:\s\d{3})*)\s*(руб|р\.?|₽)/i);
-    if (priceMatch) {
-        result.price = parseFloat(priceMatch[1].replace(/\s/g, ''));
-    } else {
-        const numbers = cleanText.match(/\d{4,}/g);
-        if (numbers && numbers.length > 0) {
-            result.price = Math.max(...numbers.map(n => parseInt(n)));
+    // 3. Ищем цену — несколько стратегий
+    // Стратегия А: число + "руб/р./₽"
+    const priceRub = clean.match(/(\d{1,3}(?:[\s.]\d{3})*(?:,\d{1,2})?)\s*(руб|р\.?|₽|RUB)/i);
+    if (priceRub) {
+        result.price = parseFloat(priceRub[1].replace(/[\s.]/g, '').replace(',', '.'));
+    }
+    // Стратегия Б: большое число (4-7 цифр), возможно с пробелами
+    if (result.price === 0) {
+        const bigNums = clean.match(/\b(\d{1,3}(?:[\s]\d{3}){1,2})\b/g);
+        if (bigNums && bigNums.length > 0) {
+            const nums = bigNums.map(n => parseInt(n.replace(/\s/g, '')));
+            result.price = Math.max(...nums);
+        }
+    }
+    // Стратегия В: любое число от 1000 до 9999999
+    if (result.price === 0) {
+        const allNums = clean.match(/\b(\d{4,7})\b/g);
+        if (allNums && allNums.length > 0) {
+            result.price = Math.max(...allNums.map(n => parseInt(n)));
         }
     }
 
-    let nameText = cleanText;
+    // 4. Артикул (6-8 цифр)
+    const artMatch = clean.match(/\b(\d{6,8})\b/);
+    if (artMatch) result.art = artMatch[1];
+
+    // 5. Название — всё остальное
+    let nameText = clean;
     if (result.art) nameText = nameText.replace(new RegExp(result.art, 'g'), '');
-    if (result.price > 0) nameText = nameText.replace(new RegExp(result.price.toString(), 'g'), '');
-    
+    if (result.price > 0) nameText = nameText.replace(new RegExp(result.price.toString().replace('.', '\\.'), 'g'), '');
     result.name = nameText
         .replace(/\d+/g, '')
-        .replace(/руб|р\.?|₽/gi, '')
+        .replace(/руб|р\.?|₽|RUB|арт\.?|article|name|price|sum|cost/gi, '')
         .replace(/[^a-zA-Zа-яА-ЯёЁ\s\-]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
-
     if (result.name.length < 3) result.name = '';
 
     return result;
 }
 
 // ============ УМНОЕ ОПРЕДЕЛЕНИЕ БРЕНДА ============
-function detectBrandByName(productName) {
-    if (!productName || productName.trim() === '') return null;
-    const nameLower = productName.toLowerCase();
-    const sortedBrands = [...appSettings.brands].sort((a, b) => b.name.length - a.name.length);
-    for (const brand of sortedBrands) {
-        const brandNameLower = brand.name.toLowerCase();
-        if (nameLower.includes(brandNameLower)) {
-            return brand;
-        }
+function detectBrandByName(name) {
+    if (!name) return null;
+    const lower = name.toLowerCase();
+    const sorted = [...appSettings.brands].sort((a, b) => b.name.length - a.name.length);
+    for (const brand of sorted) {
+        if (lower.includes(brand.name.toLowerCase())) return brand;
     }
     return null;
 }
 
-// ============ ОБРАБОТКА СКАНИРОВАНИЯ ============
-function handleScanResult(decodedText) {
-    if (!decodedText || decodedText.trim() === '') {
-        showToast('Пустой QR-код', 'error');
+// ============ ОБРАБОТКА СКАНА ============
+function handleScanResult(text) {
+    if (!text || !text.trim()) { showToast('Пустой QR', 'error'); return; }
+
+    const data = parsePriceTagData(text);
+    const detected = detectBrandByName(data.name);
+
+    if (detected) {
+        switchBrand(detected.id);
+        showToast(`Бренд: ${detected.name}`, 'success');
+    } else if (!getCurrentBrand()) {
+        showToast('Сначала добавьте бренд', 'warn');
         return;
     }
 
-    const data = parsePriceTagData(decodedText);
-    const detectedBrand = detectBrandByName(data.name);
-    
-    if (detectedBrand) {
-        switchBrand(detectedBrand.id);
-        showToast(`Бренд: ${detectedBrand.name}`, 'success');
-    } else {
-        const currentBrand = getCurrentBrand();
-        if (!currentBrand) {
-            showToast('Сначала настройте бренды', 'warn');
-            return;
-        }
-    }
-
-    const activeBrand = getCurrentBrand();
+    const brand = getCurrentBrand();
 
     if (data.art) document.getElementById('inputArt').value = data.art;
     if (data.name) document.getElementById('inputName').value = data.name;
     if (data.price > 0) document.getElementById('inputSum').value = data.price;
 
-    document.getElementById('inputPercent').value = activeBrand.percent;
+    document.getElementById('inputPercent').value = brand.percent;
     document.getElementById('inputPercent').readOnly = true;
 
-    const addBrandLabel = document.getElementById('addBrandLabel');
-    if (addBrandLabel) {
-        addBrandLabel.textContent = `Бренд: ${activeBrand.name} · Отчисления: ${activeBrand.percent}%`;
-    }
+    const lbl = document.getElementById('addBrandLabel');
+    if (lbl) lbl.textContent = `Бренд: ${brand.name} · ${brand.percent}%`;
 
     calculateCommission();
-    document.getElementById('screen-add').classList.add('active');
+    document.getElementById('modalAddSale').classList.add('active');
 
-    if (data.price === 0) {
-        setTimeout(() => document.getElementById('inputSum').focus(), 300);
-    }
+    if (data.price === 0) setTimeout(() => document.getElementById('inputSum').focus(), 300);
 }
 
 function calculateCommission() {
     const sum = parseFloat(document.getElementById('inputSum').value) || 0;
     const percent = parseFloat(document.getElementById('inputPercent').value) || 0;
-    const commission = sum * percent / 100;
-    const preview = document.getElementById('commissionPreview');
-    if (preview) {
-        preview.textContent = commission.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
-        preview.style.color = commission > 0 ? 'var(--accent)' : 'var(--text-muted)';
+    const comm = sum * percent / 100;
+    const p = document.getElementById('commissionPreview');
+    if (p) {
+        p.textContent = comm.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+        p.style.color = comm > 0 ? 'var(--accent)' : 'var(--text-muted)';
     }
 }
 
-// ============ СОХРАНЕНИЕ ПРОДАЖИ ============
 function saveSale() {
     const brand = getCurrentBrand();
-    if (!brand) {
-        showToast('Нет активного бренда', 'error');
-        return;
-    }
+    if (!brand) { showToast('Нет бренда', 'error'); return; }
     const sum = parseFloat(document.getElementById('inputSum').value) || 0;
-    if (sum <= 0) {
-        showToast('Введите сумму', 'warn');
-        return;
-    }
-    const sale = {
+    if (sum <= 0) { showToast('Введите сумму', 'warn'); return; }
+
+    sales.push({
         id: 'sale_' + Date.now(),
         brandId: brand.id,
         art: document.getElementById('inputArt').value.trim(),
@@ -1136,42 +1197,43 @@ function saveSale() {
         commission: sum * brand.percent / 100,
         date: document.getElementById('inputDate').value || today(),
         isAD: false
-    };
-    sales.push(sale);
+    });
     saveSales();
+
     document.getElementById('inputArt').value = '';
     document.getElementById('inputName').value = '';
     document.getElementById('inputSum').value = '';
     document.getElementById('commissionPreview').textContent = '0.00 ₽';
-    document.getElementById('screen-add').classList.remove('active');
+    document.getElementById('modalAddSale').classList.remove('active');
+
     renderMainScreen();
+    renderHistory();
     showToast('Продажа сохранена', 'success');
 }
 
 // ============ ИСТОРИЯ ============
 function renderHistory() {
-    const container = document.getElementById('historyList');
-    const brandSales = sales
+    const c = document.getElementById('historyList');
+    const list = sales
         .filter(s => s.brandId === currentBrandId && !s.isAD)
         .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-    
-    if (brandSales.length === 0) {
-        container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Нет продаж</div>';
+
+    if (list.length === 0) {
+        c.innerHTML = '<div class="empty-state">Нет продаж по этому бренду</div>';
         return;
     }
-    
-    container.innerHTML = brandSales.map(sale => `
+    c.innerHTML = list.map(s => `
         <div class="sale-card">
             <div class="sale-header">
-                <span class="sale-brand">${sale.art || '—'}</span>
-                <span class="sale-date">${formatDate(sale.date)}</span>
+                <span class="sale-brand">${s.art || '—'}</span>
+                <span class="sale-date">${formatDate(s.date)}</span>
             </div>
-            <div class="sale-name">${sale.name || 'Без названия'}</div>
+            <div class="sale-name">${s.name || 'Без названия'}</div>
             <div class="sale-details">
-                <span>${formatMoney(sale.sum)} · ${sale.percent}%</span>
-                <span class="sale-commission">+${formatMoney(sale.commission)}</span>
+                <span>${formatMoney(s.sum)} · ${s.percent}%</span>
+                <span class="sale-commission">+${formatMoney(s.commission)}</span>
             </div>
-            <button onclick="deleteSale('${sale.id}')" style="margin-top:8px;background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;">Удалить</button>
+            <button onclick="deleteSale('${s.id}')" style="margin-top:8px;background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;">Удалить</button>
         </div>
     `).join('');
 }
@@ -1182,144 +1244,114 @@ function deleteSale(id) {
     saveSales();
     renderHistory();
     renderMainScreen();
-    showToast('Продажа удалена', 'success');
+    showToast('Удалено', 'success');
 }
 
-// ============ ОТЧЁТЫ ============
-function generateReport(dateFrom, dateTo) {
-    const filteredSales = sales.filter(s => s.date >= dateFrom && s.date <= dateTo && !s.isAD);
-    
-    if (filteredSales.length === 0) {
-        showToast('Нет продаж за период', 'warn');
-        return;
-    }
-    
-    let totalSum = 0;
-    let totalCommission = 0;
+// ============ ОТЧЁТ ============
+function generateReport(from, to) {
+    const list = sales.filter(s => s.date >= from && s.date <= to && !s.isAD);
+    if (list.length === 0) { showToast('Нет продаж за период', 'warn'); return; }
+
+    let totalSum = 0, totalComm = 0;
     const brandsData = {};
-    
-    filteredSales.forEach(sale => {
-        totalSum += sale.sum;
-        totalCommission += sale.commission;
-        const brand = appSettings.brands.find(b => b.id === sale.brandId);
-        const brandName = brand ? brand.name : 'Неизвестный';
-        if (!brandsData[brandName]) {
-            brandsData[brandName] = { count: 0, sum: 0, commission: 0 };
-        }
-        brandsData[brandName].count++;
-        brandsData[brandName].sum += sale.sum;
-        brandsData[brandName].commission += sale.commission;
+    list.forEach(s => {
+        totalSum += s.sum; totalComm += s.commission;
+        const b = appSettings.brands.find(x => x.id === s.brandId);
+        const name = b ? b.name : 'Неизвестный';
+        if (!brandsData[name]) brandsData[name] = { count: 0, sum: 0, comm: 0 };
+        brandsData[name].count++;
+        brandsData[name].sum += s.sum;
+        brandsData[name].comm += s.commission;
     });
-    
-    document.getElementById('reportPeriodText').textContent = `${formatDate(dateFrom)} — ${formatDate(dateTo)}`;
-    document.getElementById('reportTotalSales').textContent = filteredSales.length;
+
+    document.getElementById('reportPeriodText').textContent = `${formatDate(from)} — ${formatDate(to)}`;
+    document.getElementById('reportTotalSales').textContent = list.length;
     document.getElementById('reportTotalSum').textContent = formatMoney(totalSum);
-    document.getElementById('reportTotalCommission').textContent = formatMoney(totalCommission);
-    
-    document.getElementById('reportBrandsList').innerHTML = Object.keys(brandsData).map(brandName => {
-        const data = brandsData[brandName];
-        return `<div class="brand-report-row"><strong>${brandName}</strong>: ${data.count} продаж, ${formatMoney(data.sum)}, отчисления: ${formatMoney(data.commission)}</div>`;
+    document.getElementById('reportTotalCommission').textContent = formatMoney(totalComm);
+
+    document.getElementById('reportBrandsList').innerHTML = Object.keys(brandsData).map(n => {
+        const d = brandsData[n];
+        return `<div class="brand-report-row"><strong>${n}</strong>: ${d.count} продаж, ${formatMoney(d.sum)}, отчисления: ${formatMoney(d.comm)}</div>`;
     }).join('');
-    
-    const sortedSales = [...filteredSales].sort((a, b) => a.date.localeCompare(b.date));
-    document.getElementById('reportTableBody').innerHTML = sortedSales.map(sale => {
-        const brand = appSettings.brands.find(b => b.id === sale.brandId);
-        return `
-            <tr>
-                <td>${formatDate(sale.date)}</td>
-                <td>${brand ? brand.name : '—'}</td>
-                <td>${sale.art || '—'}</td>
-                <td>${sale.name || '—'}</td>
-                <td>${formatMoney(sale.sum)}</td>
-                <td>${sale.percent}%</td>
-                <td>${formatMoney(sale.commission)}</td>
-            </tr>
-        `;
+
+    const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById('reportTableBody').innerHTML = sorted.map(s => {
+        const b = appSettings.brands.find(x => x.id === s.brandId);
+        return `<tr>
+            <td>${formatDate(s.date)}</td>
+            <td>${b ? b.name : '—'}</td>
+            <td>${s.art || '—'}</td>
+            <td>${s.name || '—'}</td>
+            <td>${formatMoney(s.sum)}</td>
+            <td>${s.percent}%</td>
+            <td>${formatMoney(s.commission)}</td>
+        </tr>`;
     }).join('');
-    
+
     document.getElementById('reportContent').style.display = 'block';
-    showToast('Отчёт сформирован', 'success');
+    showToast('Отчёт готов', 'success');
 }
 
-// ============ БРЕНДЫ (CRUD) ============
+// ============ БРЕНДЫ CRUD ============
 let editingBrandId = null;
 
 function renderBrandsList() {
-    const container = document.getElementById('brandsList');
+    const c = document.getElementById('brandsList');
     if (appSettings.brands.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Нет брендов. Добавьте первый.</div>';
+        c.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Нет брендов</div>';
         return;
     }
-    container.innerHTML = appSettings.brands.map(brand => `
+    c.innerHTML = appSettings.brands.map(b => `
         <div class="brand-card">
             <div>
-                <div class="brand-name">${brand.name}</div>
-                <div class="brand-info">
-                    Оклад: ${formatMoney(brand.baseSalary || 0)} · 
-                    Процент: ${brand.percent}% · 
-                    План: ${formatMoney(brand.monthlyGoal || 0)}
-                </div>
+                <div class="brand-name">${b.name}</div>
+                <div class="brand-info">Оклад: ${formatMoney(b.baseSalary || 0)} · ${b.percent}% · План: ${formatMoney(b.monthlyGoal || 0)}</div>
             </div>
             <div>
-                <button class="btn-edit" onclick="editBrand('${brand.id}')">✎</button>
-                <button class="btn-delete" onclick="deleteBrand('${brand.id}')">×</button>
+                <button class="btn-edit" onclick="editBrand('${b.id}')">✎</button>
+                <button class="btn-delete" onclick="deleteBrand('${b.id}')">×</button>
             </div>
         </div>
     `).join('');
 }
 
-function openBrandModal(brandId = null) {
-    editingBrandId = brandId;
-    const modal = document.getElementById('brandModal');
-    const title = document.getElementById('brandModalTitle');
-    
-    if (brandId) {
-        const brand = appSettings.brands.find(b => b.id === brandId);
-        title.textContent = 'Редактировать бренд';
-        document.getElementById('brandModalName').value = brand.name;
-        document.getElementById('brandModalSalary').value = brand.baseSalary || '';
-        document.getElementById('brandModalPercent').value = brand.percent;
-        document.getElementById('brandModalGoal').value = brand.monthlyGoal || '';
+function openBrandModal(id = null) {
+    editingBrandId = id;
+    const t = document.getElementById('brandModalTitle');
+    if (id) {
+        const b = appSettings.brands.find(x => x.id === id);
+        t.textContent = 'Редактировать бренд';
+        document.getElementById('brandModalName').value = b.name;
+        document.getElementById('brandModalSalary').value = b.baseSalary || '';
+        document.getElementById('brandModalPercent').value = b.percent;
+        document.getElementById('brandModalGoal').value = b.monthlyGoal || '';
     } else {
-        title.textContent = 'Новый бренд';
+        t.textContent = 'Новый бренд';
         document.getElementById('brandModalName').value = '';
         document.getElementById('brandModalSalary').value = '';
         document.getElementById('brandModalPercent').value = '';
         document.getElementById('brandModalGoal').value = '';
     }
-    modal.style.display = 'flex';
+    document.getElementById('modalBrand').classList.add('active');
 }
-
 function closeBrandModal() {
-    document.getElementById('brandModal').style.display = 'none';
+    document.getElementById('modalBrand').classList.remove('active');
     editingBrandId = null;
 }
-
 function saveBrand() {
     const name = document.getElementById('brandModalName').value.trim();
     const salary = parseFloat(document.getElementById('brandModalSalary').value) || 0;
     const percent = parseFloat(document.getElementById('brandModalPercent').value);
     const goal = parseFloat(document.getElementById('brandModalGoal').value) || 0;
-    
     if (!name) { showToast('Введите название', 'warn'); return; }
-    if (isNaN(percent) || percent < 0) { showToast('Введите корректный процент', 'warn'); return; }
-    
+    if (isNaN(percent) || percent < 0) { showToast('Неверный процент', 'warn'); return; }
+
     if (editingBrandId) {
-        const brand = appSettings.brands.find(b => b.id === editingBrandId);
-        brand.name = name;
-        brand.baseSalary = salary;
-        brand.percent = percent;
-        brand.monthlyGoal = goal;
+        const b = appSettings.brands.find(x => x.id === editingBrandId);
+        b.name = name; b.baseSalary = salary; b.percent = percent; b.monthlyGoal = goal;
     } else {
-        appSettings.brands.push({
-            id: 'brand_' + Date.now(),
-            name: name,
-            baseSalary: salary,
-            percent: percent,
-            monthlyGoal: goal
-        });
+        appSettings.brands.push({ id: 'brand_' + Date.now(), name, baseSalary: salary, percent, monthlyGoal: goal });
     }
-    
     saveSettings();
     renderBrandsList();
     renderBrandTabs();
@@ -1327,11 +1359,9 @@ function saveBrand() {
     closeBrandModal();
     showToast('Бренд сохранён', 'success');
 }
-
 function editBrand(id) { openBrandModal(id); }
-
 function deleteBrand(id) {
-    if (!confirm('Удалить бренд? Продажи останутся в истории.')) return;
+    if (!confirm('Удалить бренд?')) return;
     appSettings.brands = appSettings.brands.filter(b => b.id !== id);
     saveSettings();
     if (currentBrandId === id) {
@@ -1344,91 +1374,70 @@ function deleteBrand(id) {
     showToast('Бренд удалён', 'success');
 }
 
-// ============ БЭКАПЫ ============
+// ============ БЭКАП ============
 function createBackup() {
-    return JSON.stringify({
-        version: '3.0',
-        exportDate: new Date().toISOString(),
-        appSettings: appSettings,
-        sales: sales,
-        appState: appState
-    }, null, 2);
+    return JSON.stringify({ version: '3.0', exportDate: new Date().toISOString(), appSettings, sales, appState }, null, 2);
 }
-
 function showBackup() {
     document.getElementById('backupText').value = createBackup();
-    document.getElementById('backupModal').style.display = 'flex';
+    document.getElementById('modalBackup').classList.add('active');
 }
-
-function closeBackup() {
-    document.getElementById('backupModal').style.display = 'none';
-}
-
+function closeBackup() { document.getElementById('modalBackup').classList.remove('active'); }
 function copyBackup() {
-    const textarea = document.getElementById('backupText');
-    textarea.select();
+    const t = document.getElementById('backupText');
+    t.select();
     document.execCommand('copy');
     showToast('Скопировано', 'success');
 }
-
 function downloadBackup() {
-    const data = createBackup();
-    const blob = new Blob([data], { type: 'application/json' });
+    const blob = new Blob([createBackup()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `tracker-backup-${today()}.json`;
+    a.href = url; a.download = `tracker-backup-${today()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Файл скачан', 'success');
 }
-
 function restoreFromFile(file) {
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = e => {
         try {
             const data = JSON.parse(e.target.result);
-            if (!data.appSettings && !data.sales) {
-                showToast('Неверный формат файла', 'error');
-                return;
-            }
-            if (!confirm('Восстановить данные? Текущие будут заменены.')) return;
+            if (!data.appSettings && !data.sales) { showToast('Неверный формат', 'error'); return; }
+            if (!confirm('Восстановить? Текущие данные будут заменены.')) return;
             if (data.appSettings) appSettings = data.appSettings;
             if (data.sales) sales = data.sales;
-            if (data.appState) {
-                appState = data.appState;
-                localStorage.setItem('appState', JSON.stringify(appState));
-            }
-            saveSettings();
-            saveSales();
+            if (data.appState) { appState = data.appState; localStorage.setItem('appState', JSON.stringify(appState)); }
+            saveSettings(); saveSales();
             currentBrandId = appSettings.brands.length > 0 ? appSettings.brands[0].id : null;
             localStorage.setItem('currentBrandId', currentBrandId);
-            renderBrandTabs();
-            renderMainScreen();
-            updatePremiumStatus();
-            showToast('Данные восстановлены', 'success');
-        } catch (err) {
-            showToast('Ошибка чтения файла', 'error');
-        }
+            renderBrandTabs(); renderMainScreen(); renderHistory(); renderBrandsList();
+            showToast('Восстановлено', 'success');
+        } catch (err) { showToast('Ошибка файла', 'error'); }
     };
     reader.readAsText(file);
 }
 
-// ============ СТАТУС PREMIUM ============
-function updatePremiumStatus() {
-    const statusEl = document.getElementById('premiumStatusText');
-    if (!statusEl) return;
-    if (appState.isPremium) {
-        statusEl.innerHTML = '<span style="color:var(--accent);font-weight:700;">✅ Pro-версия активна</span><br>Доступ открыт навсегда.';
-    } else {
-        const now = Date.now();
-        const daysLeft = Math.ceil(TRIAL_DAYS - ((now - appState.firstLaunchDate) / (1000 * 60 * 60 * 24)));
-        if (daysLeft > 0) {
-            statusEl.innerHTML = `⏳ Тестовый период: осталось <strong>${daysLeft} дн.</strong>`;
-        } else {
-            statusEl.innerHTML = '<span style="color:var(--red);font-weight:700;">❌ Тестовый период завершён</span>';
-        }
-    }
+// ============ SWIPE / DOTS ============
+function updateDots() {
+    const container = document.getElementById('swipeContainer');
+    const page = Math.round(container.scrollLeft / window.innerWidth);
+    document.querySelectorAll('#dots span').forEach((s, i) => {
+        s.classList.toggle('active', i === page);
+    });
+}
+function goToPage(n) {
+    document.getElementById('swipeContainer').scrollTo({ left: n * window.innerWidth, behavior: 'smooth' });
+}
+
+// ============ ВНУТРЕННИЕ ТАБЫ (страница 3) ============
+function switchInnerTab(name) {
+    document.querySelectorAll('.inner-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.getElementById('tab-history').style.display = name === 'history' ? 'block' : 'none';
+    document.getElementById('tab-report').style.display = name === 'report' ? 'block' : 'none';
+    document.getElementById('tab-settings').style.display = name === 'settings' ? 'block' : 'none';
+    if (name === 'history') renderHistory();
+    if (name === 'settings') { renderBrandsList(); updatePremiumStatus(); }
 }
 
 // ============ ИНИЦИАЛИЗАЦИЯ ============
@@ -1437,116 +1446,125 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('inputDate').max = today();
     document.getElementById('reportDateFrom').value = today();
     document.getElementById('reportDateTo').value = today();
-    
+
     renderBrandTabs();
     renderMainScreen();
-    updatePremiumStatus();
-    
-    document.getElementById('btnScan').onclick = function() {
-        if (!checkAccess()) { showPremiumScreen(); return; }
-        document.getElementById('screen-scanner').classList.add('active');
-        startScanner();
-    };
-    
-    document.getElementById('scannerBack').onclick = function() {
-        stopScanner();
-        document.getElementById('screen-scanner').classList.remove('active');
-    };
-    
-    document.getElementById('btnManualScan').onclick = function() {
-        if (!checkAccess()) { showPremiumScreen(); return; }
+
+    // Dots
+    document.querySelectorAll('#dots span').forEach(s => {
+        s.onclick = () => goToPage(parseInt(s.dataset.page));
+    });
+    document.getElementById('swipeContainer').addEventListener('scroll', updateDots);
+
+    // Кнопка покупки Pro
+    document.getElementById('btnBuyPro').onclick = showPremium;
+
+    // Сканер — запуск при переходе на страницу 2
+    let scannerStarted = false;
+    const swipeContainer = document.getElementById('swipeContainer');
+    swipeContainer.addEventListener('scroll', () => {
+        const page = Math.round(swipeContainer.scrollLeft / window.innerWidth);
+        if (page === 1 && !scannerStarted) {
+            scannerStarted = true;
+            setTimeout(startScanner, 300);
+        } else if (page !== 1 && scannerStarted) {
+            stopScanner();
+            scannerStarted = false;
+        }
+    });
+
+    // Фото
+    document.getElementById('btnTakePhoto').onclick = () => document.getElementById('photoInput').click();
+    document.getElementById('photoInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.getElementById('scannerCanvas');
+                canvas.width = img.width; canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+                if (code && code.data) {
+                    if (navigator.vibrate) navigator.vibrate(100);
+                    handleScanResult(code.data);
+                } else showToast('QR не найден на фото', 'error');
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+    });
+
+    // Ручной ввод
+    document.getElementById('btnManualScan').onclick = () => {
         const text = document.getElementById('manualInput').value;
         if (!text) { showToast('Введите текст', 'warn'); return; }
         handleScanResult(text);
     };
-    
-    document.getElementById('addBack').onclick = function() {
-        document.getElementById('screen-add').classList.remove('active');
-    };
-    
+
+    // Сохранение продажи
+    document.getElementById('btnSaveSale').onclick = saveSale;
+    document.getElementById('btnCancelSale').onclick = () => document.getElementById('modalAddSale').classList.remove('active');
     document.getElementById('inputSum').addEventListener('input', calculateCommission);
-    
-    document.getElementById('btnSaveSale').onclick = function() {
-        if (!checkAccess()) { showPremiumScreen(); return; }
-        saveSale();
-    };
-    
-    document.getElementById('btnHistory').onclick = function() {
-        if (!checkAccess()) { showPremiumScreen(); return; }
-        renderHistory();
-        document.getElementById('screen-history').classList.add('active');
-    };
-    
-    document.getElementById('historyBack').onclick = function() {
-        document.getElementById('screen-history').classList.remove('active');
-    };
-    
-    document.getElementById('btnReport').onclick = function() {
-        if (!checkAccess()) { showPremiumScreen(); return; }
-        document.getElementById('reportContent').style.display = 'none';
-        document.getElementById('screen-report').classList.add('active');
-    };
-    
-    document.getElementById('reportBack').onclick = function() {
-        document.getElementById('screen-report').classList.remove('active');
-    };
-    
-    document.getElementById('btnGenerateReport').onclick = function() {
+
+    // Внутренние табы
+    document.querySelectorAll('.inner-tab').forEach(t => {
+        t.onclick = () => switchInnerTab(t.dataset.tab);
+    });
+
+    // Отчёт
+    document.getElementById('btnGenerateReport').onclick = () => {
         const from = document.getElementById('reportDateFrom').value;
         const to = document.getElementById('reportDateTo').value;
         if (!from || !to) { showToast('Выберите период', 'warn'); return; }
-        if (from > to) { showToast('Дата "С" позже даты "По"', 'error'); return; }
+        if (from > to) { showToast('Неверный период', 'error'); return; }
         generateReport(from, to);
     };
-    
-    document.getElementById('btnPrintReport').onclick = function() {
-        window.print();
-    };
-    
-    document.getElementById('btnSettings').onclick = function() {
-        renderBrandsList();
-        updatePremiumStatus();
-        document.getElementById('screen-settings').classList.add('active');
-    };
-    
-    document.getElementById('settingsBack').onclick = function() {
-        document.getElementById('screen-settings').classList.remove('active');
-    };
-    
-    document.getElementById('btnAddBrand').onclick = function() { openBrandModal(); };
+    document.getElementById('btnPrintReport').onclick = () => window.print();
+
+    // Бренды
+    document.getElementById('btnAddBrand').onclick = () => openBrandModal();
     document.getElementById('brandModalSave').onclick = saveBrand;
     document.getElementById('brandModalCancel').onclick = closeBrandModal;
-    
+
+    // Бэкап
     document.getElementById('btnBackup').onclick = showBackup;
     document.getElementById('btnCloseBackup').onclick = closeBackup;
     document.getElementById('btnCopyBackup').onclick = copyBackup;
     document.getElementById('btnDownloadBackup').onclick = downloadBackup;
-    
-    document.getElementById('btnRestore').onclick = function() {
-        document.getElementById('restoreFileInput').click();
-    };
-    
-    document.getElementById('restoreFileInput').addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (file) restoreFromFile(file);
+    document.getElementById('btnRestore').onclick = () => document.getElementById('restoreFileInput').click();
+    document.getElementById('restoreFileInput').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (f) restoreFromFile(f);
         e.target.value = '';
     });
-    
-    document.getElementById('btnActivate').onclick = function() {
-        const key = document.getElementById('activationKeyInput').value.trim();
-        if (!key) { showToast('Введите ключ', 'warn'); return; }
-        activatePro(key);
+
+    // Активация
+    document.getElementById('btnActivate').onclick = () => {
+        const k = document.getElementById('activationKeyInput').value.trim();
+        if (!k) { showToast('Введите ключ', 'warn'); return; }
+        activatePro(k);
     };
+    document.getElementById('btnClosePremium').onclick = hidePremium;
+
+    // Закрытие модалок по клику на фон
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+        m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+    });
 });
 </script>
 
 <script>
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
+    window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(() => {});
     });
 }
 </script>
 
 </body>
-  </html>
+</html>

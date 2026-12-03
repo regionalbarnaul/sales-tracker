@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tracker-v3';
+const CACHE_NAME = 'tracker-v3.5';
 const urlsToCache = [
     './Kamera.html',
     './manifest.json'

@@ -12,42 +12,54 @@
 <style>
 :root{--bg:#060a08;--card-bg1:rgba(26,38,32,.72);--card-bg2:rgba(18,26,22,.72);--card-border:rgba(255,255,255,.06);--text:#e8f5f0;--text-muted:#7c9b8d;--accent:#10b981;--accent-dark:#059669;--gold:#fbbf24;--red:#ef4444;--input-bg:rgba(0,0,0,.3);--input-border:rgba(255,255,255,.08);--radius:18px;--radius-small:12px}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh}
-#swipeContainer{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:100vh}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);position:fixed;width:100%}
+
+#swipeContainer{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:100vh;width:100vw}
 #swipeContainer::-webkit-scrollbar{display:none}
-.swipe-screen{min-width:100vw;width:100vw;height:100vh;scroll-snap-align:start;overflow-y:auto;padding-bottom:60px}
+.swipe-screen{min-width:100vw;width:100vw;height:100vh;scroll-snap-align:start;overflow-y:auto;overflow-x:hidden;padding-bottom:60px;position:relative;touch-action:pan-y}
+.swipe-screen *{touch-action:manipulation}
+
 #dots{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:150;pointer-events:none}
 #dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .35s;pointer-events:auto;cursor:pointer}
 #dots span.active{background:var(--accent);width:24px;border-radius:4px}
+
 .page-header{padding:16px 20px 12px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--card-border)}
 .page-header h1{font-size:22px;font-weight:800}
 .page-header .subtitle{font-size:12px;color:var(--text-muted);margin-top:4px}
+
 .content{padding:16px}
 .card{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
-.input-field{width:100%;padding:14px 16px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:16px;margin-bottom:12px}
+.input-field{width:100%;padding:14px 16px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:16px;margin-bottom:12px;font-family:inherit}
 .input-field:focus{outline:none;border-color:var(--accent)}
-.btn-primary{width:100%;padding:16px;background:var(--accent);border:none;border-radius:var(--radius-small);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn{width:100%;padding:16px;border:none;border-radius:var(--radius-small);font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit;touch-action:manipulation}
+.btn-primary{background:var(--accent);color:#fff}
 .btn-primary:active{background:var(--accent-dark)}
-.btn-secondary{width:100%;padding:14px;background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);color:var(--text);font-size:15px;cursor:pointer;margin-top:8px}
-.btn-gold{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),#f59e0b);border:none;border-radius:var(--radius-small);color:#000;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-secondary{background:var(--card-bg1);border:1px solid var(--card-border);color:var(--text)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#000}
+
 .brand-switcher{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:8px}
-.tab{padding:10px 16px;background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);color:var(--text-muted);font-size:14px;white-space:nowrap;cursor:pointer}
+.tab{padding:10px 16px;background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);color:var(--text-muted);font-size:14px;white-space:nowrap;cursor:pointer;flex-shrink:0}
 .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .brand-indicator{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px 16px;margin-bottom:16px;text-align:center;font-weight:600;color:var(--accent);font-size:14px}
+
 .stat-card{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 .stat-label{font-size:13px;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between}
 .stat-value{font-size:32px;font-weight:800;color:var(--accent);margin-bottom:4px}
 .stat-value.white{color:var(--text)}
 .stat-sub{font-size:13px;color:var(--text-muted)}
 .stat-sub strong{color:var(--accent)}
+
 .inner-tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--card-bg2);border-radius:var(--radius-small);padding:4px}
 .inner-tab{flex:1;padding:10px 8px;text-align:center;font-size:13px;font-weight:600;color:var(--text-muted);border-radius:8px;cursor:pointer}
 .inner-tab.active{background:var(--accent);color:#fff}
-.scanner-wrap{position:relative;width:100%;height:calc(100vh - 140px);background:#000;overflow:hidden}
+
+.scanner-wrap{position:relative;width:100%;height:calc(100vh - 200px);background:#000;overflow:hidden}
 #scannerVideo{width:100%;height:100%;object-fit:cover;display:block}
 .qr-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:250px;height:250px;border:3px solid var(--accent);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
 .qr-hint{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 2px 4px rgba(0,0,0,.8);pointer-events:none}
 .scanner-controls{padding:16px}
+
 .sale-card{background:var(--card-bg2);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px;margin-bottom:8px}
 .sale-header{display:flex;justify-content:space-between;margin-bottom:6px}
 .sale-brand{font-size:12px;color:var(--accent);font-weight:600}
@@ -55,36 +67,45 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .sale-name{font-weight:600;margin-bottom:4px;font-size:14px}
 .sale-details{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted)}
 .sale-commission{color:var(--accent);font-weight:700}
+
 .brand-card{background:var(--card-bg2);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .brand-name{font-weight:600;font-size:16px}
 .brand-info{font-size:12px;color:var(--text-muted);margin-top:4px}
 .btn-edit,.btn-delete{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:8px;padding:6px 10px;color:var(--text);cursor:pointer;margin-left:4px}
 .btn-delete{color:var(--red)}
+
 .form-row{display:flex;gap:8px;margin-bottom:12px}
 .form-row>div{flex:1}
 .form-row label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
-.form-row input{width:100%;padding:12px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:16px}
+.form-row input{width:100%;padding:12px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:16px;font-family:inherit}
+
 .commission-row{display:flex;align-items:center;gap:12px;margin:12px 0}
 .commission-row span:first-child{color:var(--text-muted);min-width:100px;font-size:14px}
 .commission-value{font-weight:700;color:var(--accent);font-size:18px}
+
 .warning-box{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:var(--radius-small);padding:14px;margin-bottom:16px}
 .warning-box h3{color:var(--gold);font-size:15px;margin-bottom:6px}
 .warning-box p{font-size:13px;color:var(--text-muted);line-height:1.5}
+
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1500;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 .modal-overlay.active{display:flex}
 .modal-card{background:var(--bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto}
+
 #premiumOverlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:2000;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;overflow-y:auto}
 #premiumOverlay.active{display:flex}
 .premium-card{background:var(--card-bg1);border:1px solid var(--accent);border-radius:var(--radius);padding:20px;width:100%;max-width:380px;margin-top:12px}
 .premium-price{font-size:32px;font-weight:800;color:var(--accent);margin:8px 0}
 .premium-price small{font-size:14px;color:var(--text-muted);font-weight:400}
+
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px 20px;font-size:14px;z-index:3000;animation:slideDown .3s ease;max-width:90%;text-align:center}
 @keyframes slideDown{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
 .toast.success{border-color:var(--accent);color:var(--accent)}
 .toast.error{border-color:var(--red);color:var(--red)}
 .toast.warn{border-color:var(--gold);color:var(--gold)}
+
 .empty-state{text-align:center;color:var(--text-muted);padding:40px 20px;font-size:14px}
-@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:20mm}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #000;padding:4px 8px;text-align:left}th{background:#f0f0f0;font-weight:bold}h1,h2,h3{color:#000}}
+
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:20mm}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #000;padding:4px 8px;text-align:left}th{background:#f0f0f0;font-weight:bold}}
 </style>
 </head>
 <body>
@@ -98,20 +119,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div id="brandLabel" class="brand-indicator">Добавьте бренд в настройках</div>
 <div class="stat-card"><div class="stat-label"><span>Сегодня</span><span id="todayDate"></span></div><div class="stat-value" id="todaySum">0 ₽</div><div class="stat-sub"><span id="todayCount">0</span> продаж · Отчисления: <strong id="todayCommission">0 ₽</strong></div></div>
 <div class="stat-card"><div class="stat-label"><span>Месяц</span></div><div class="stat-value white" id="monthSum">0 ₽</div><div class="stat-sub"><span id="monthCount">0</span> продаж · Отчисления: <strong id="monthCommission">0 ₽</strong></div></div>
-<button class="btn-gold" id="btnBuyPro">👑 Купить Pro — от 99 ₽/мес</button>
-<div id="premiumStatus" style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;"></div>
+<button class="btn btn-gold" id="btnBuyPro">👑 Купить Pro — от 99 ₽/мес</button>
+<div id="premiumStatus" style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px"></div>
 </div>
 </div>
 
 <div class="swipe-screen" id="page-scanner">
 <div class="page-header"><h1>📷 Сканер</h1><div class="subtitle">Наведите на QR-код ценника</div></div>
-<div style="padding:0">
 <div class="scanner-wrap"><video id="scannerVideo" autoplay playsinline muted></video><canvas id="scannerCanvas" style="display:none"></canvas><div class="qr-frame"></div><div class="qr-hint">Наведите камеру на QR-код ценника</div></div>
 <div class="scanner-controls">
 <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
-<button class="btn-secondary" id="btnTakePhoto">📸 Сделать фото ценника</button>
-<div class="card" style="margin-top:12px"><div style="color:var(--text-muted);font-size:13px;margin-bottom:8px">Или введите данные вручную:</div><input type="text" id="manualInput" class="input-field" placeholder="URL или текст с ценника"><button class="btn-secondary" id="btnManualScan">Обработать текст</button></div>
-</div>
+<button class="btn btn-secondary" id="btnTakePhoto">📸 Сделать фото ценника</button>
+<div class="card" style="margin-top:12px"><div style="color:var(--text-muted);font-size:13px;margin-bottom:8px">Или введите URL ценника вручную:</div><input type="text" id="manualInput" class="input-field" placeholder="https://www.dns-shop.ru/product/..."><button class="btn btn-secondary" id="btnManualScan">Обработать</button></div>
 </div>
 </div>
 
@@ -121,114 +140,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="inner-tabs"><div class="inner-tab active" data-tab="history">История</div><div class="inner-tab" data-tab="report">Отчёт</div><div class="inner-tab" data-tab="settings">Настройки</div></div>
 <div id="tab-history"><div id="historyList"></div></div>
 <div id="tab-report" style="display:none">
-<div class="period-selector card"><div class="form-row"><div><label>С:</label><input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0"></div><div><label>По:</label><input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0"></div></div><button class="btn-primary" id="btnGenerateReport">Сформировать отчёт</button></div>
-<div id="reportContent" class="card" style="display:none"><div id="printArea"><div style="text-align:center;margin-bottom:16px;border-bottom:2px solid var(--accent);padding-bottom:12px"><h2>Отчёт о продажах</h2><div id="reportPeriodText" style="color:var(--text-muted);font-size:13px"></div></div><div style="background:var(--card-bg2);border-radius:var(--radius-small);padding:12px;margin-bottom:16px"><div class="commission-row"><span>Всего продаж:</span><span id="reportTotalSales" class="commission-value">0</span></div><div class="commission-row"><span>Общая сумма:</span><span id="reportTotalSum" class="commission-value">0 ₽</span></div><div class="commission-row"><span>Отчисления:</span><span id="reportTotalCommission" class="commission-value">0 ₽</span></div></div><h3 style="margin-bottom:8px">По брендам:</h3><div id="reportBrandsList"></div><h3 style="margin:16px 0 8px">Детализация:</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--card-bg2)"><th style="border:1px solid var(--card-border);padding:6px">Дата</th><th style="border:1px solid var(--card-border);padding:6px">Бренд</th><th style="border:1px solid var(--card-border);padding:6px">Артикул</th><th style="border:1px solid var(--card-border);padding:6px">Товар</th><th style="border:1px solid var(--card-border);padding:6px">Кол-во</th><th style="border:1px solid var(--card-border);padding:6px">Цена</th><th style="border:1px solid var(--card-border);padding:6px">%</th><th style="border:1px solid var(--card-border);padding:6px">Отчисл.</th></tr></thead><tbody id="reportTableBody"></tbody></table></div><button class="btn-primary" id="btnPrintReport" style="margin-top:12px">🖨 Печать / PDF</button></div>
+<div class="card"><div class="form-row"><div><label>С:</label><input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0"></div><div><label>По:</label><input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0"></div></div><button class="btn btn-primary" id="btnGenerateReport">Сформировать отчёт</button></div>
+<div id="reportContent" class="card" style="display:none"><div id="printArea"><div style="text-align:center;margin-bottom:16px;border-bottom:2px solid var(--accent);padding-bottom:12px"><h2>Отчёт о продажах</h2><div id="reportPeriodText" style="color:var(--text-muted);font-size:13px"></div></div><div style="background:var(--card-bg2);border-radius:var(--radius-small);padding:12px;margin-bottom:16px"><div class="commission-row"><span>Всего продаж:</span><span id="reportTotalSales" class="commission-value">0</span></div><div class="commission-row"><span>Общая сумма:</span><span id="reportTotalSum" class="commission-value">0 ₽</span></div><div class="commission-row"><span>Отчисления:</span><span id="reportTotalCommission" class="commission-value">0 ₽</span></div></div><h3 style="margin-bottom:8px">По брендам:</h3><div id="reportBrandsList"></div><h3 style="margin:16px 0 8px">Детализация:</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--card-bg2)"><th style="border:1px solid var(--card-border);padding:6px">Дата</th><th style="border:1px solid var(--card-border);padding:6px">Бренд</th><th style="border:1px solid var(--card-border);padding:6px">Артикул</th><th style="border:1px solid var(--card-border);padding:6px">Товар</th><th style="border:1px solid var(--card-border);padding:6px">Кол-во</th><th style="border:1px solid var(--card-border);padding:6px">Цена</th><th style="border:1px solid var(--card-border);padding:6px">%</th><th style="border:1px solid var(--card-border);padding:6px">Отчисл.</th></tr></thead><tbody id="reportTableBody"></tbody></table></div><button class="btn btn-primary" id="btnPrintReport" style="margin-top:12px">🖨 Печать / PDF</button></div>
 </div>
 <div id="tab-settings" style="display:none">
 <div class="card" style="border-color:var(--accent)"><h3 style="margin-bottom:8px;color:var(--accent);font-size:15px">👑 Статус</h3><div id="premiumStatusText" style="font-size:13px;color:var(--text-muted)"></div></div>
-<div class="card"><h3 style="margin-bottom:12px;font-size:15px">Мои бренды</h3><div id="brandsList"></div><button class="btn-secondary" id="btnAddBrand">+ Добавить бренд</button></div>
-<div class="card"><h3 style="margin-bottom:12px;font-size:15px">Данные</h3><button class="btn-secondary" id="btnBackup">💾 Создать резервную копию</button><button class="btn-secondary" id="btnRestore">📥 Восстановить из копии</button><input type="file" id="restoreFileInput" accept=".json" style="display:none"></div>
-<div class="card"><h3 style="margin-bottom:8px;font-size:15px">О приложении</h3><div style="color:var(--text-muted);font-size:12px;line-height:1.5">Версия: 3.0<br>Трекер продаж для промоутеров<br>Поддержка: <a href="mailto:Regionalbarnaul@yandex.ru" style="color:var(--accent)">Regionalbarnaul@yandex.ru</a></div></div>
-</div>
-</div>
-</div>
-
-</div>
-
-<div id="dots"><span data-page="0" class="active"></span><span data-page="1"></span><span data-page="2"></span></div>
-
-<div class="modal-overlay" id="modalAddSale">
-<div class="modal-card">
-<h2 style="margin-bottom:12px">Новая продажа</h2>
-<div id="addBrandLabel" class="brand-indicator">Бренд не выбран</div>
-<div id="newProductWarning" class="warning-box" style="display:none"><h3>⚠️ Новый артикул</h3><p>Названия нет в базе. Введите его в поле «Товар» — оно сохранится при продаже.</p></div>
-<input type="text" id="inputArt" class="input-field" placeholder="Артикул">
-<input type="text" id="inputName" class="input-field" placeholder="Название товара">
-<div class="form-row"><div><label>Количество</label><input type="number" id="inputQty" value="1" min="1" step="1"></div><div><label>Цена за штуку (₽)</label><input type="number" id="inputPrice" placeholder="0" step="1" inputmode="numeric"></div></div>
-<div class="commission-row"><span>Процент:</span><input type="number" id="inputPercent" class="input-field" style="width:80px;margin:0" placeholder="%" step="0.1"><span>%</span></div>
-<div class="commission-row"><span>Итого сумма:</span><span id="totalSumPreview" class="commission-value" style="color:var(--text)">0 ₽</span></div>
-<div class="commission-row"><span>Отчисления:</span><span id="commissionPreview" class="commission-value">0.00 ₽</span></div>
-<input type="date" id="inputDate" class="input-field">
-<button class="btn-primary" id="btnSaveSale">💾 Сохранить продажу</button>
-<button class="btn-secondary" id="btnCancelSale">Отмена</button>
-</div>
-</div>
-
-<div class="modal-overlay" id="modalBrand">
-<div class="modal-card">
-<h3 style="margin-bottom:16px" id="brandModalTitle">Новый бренд</h3>
-<input type="text" id="brandModalName" class="input-field" placeholder="Название (например, Haier)">
-<input type="number" id="brandModalSalary" class="input-field" placeholder="Оклад (₽)" step="100">
-<input type="number" id="brandModalPercent" class="input-field" placeholder="Процент отчислений (%)" step="0.1">
-<input type="number" id="brandModalGoal" class="input-field" placeholder="План на месяц (₽)" step="1000">
-<button class="btn-primary" id="brandModalSave">Сохранить</button>
-<button class="btn-secondary" id="brandModalCancel">Отмена</button>
-</div>
-</div>
-
-<div class="modal-overlay" id="modalBackup">
-<div class="modal-card">
-<h3 style="margin-bottom:16px">Резервная копия</h3>
-<textarea id="backupText" class="input-field" rows="6" readonly style="font-size:11px"></textarea>
-<button class="btn-primary" id="btnCopyBackup">📋 Скопировать</button>
-<button class="btn-secondary" id="btnDownloadBackup">💾 Скачать файл</button>
-<button class="btn-secondary" id="btnCloseBackup">Закрыть</button>
-</div>
-</div>
-
-<div id="premiumOverlay">
-<div style="font-size:64px;margin-bottom:16px">👑</div>
-<h2 style="margin-bottom:8px">Разблокируйте Pro</h2>
-<p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;line-height:1.5;max-width:320px">Неограниченный доступ, мультибрендовость, отчёты и сканирование без ограничений.</p>
-<div class="premium-card"><div style="font-size:13px;color:var(--text-muted)">Подписка</div><div class="premium-price">99 ₽ <small>/ месяц</small></div><a href="mailto:Regionalbarnaul@yandex.ru?subject=Подписка%20Трекер%20(99%20руб%2Fмес)&body=Здравствуйте!%20Хочу%20оформить%20подписку%20на%20месяц%20за%2099%20рублей." class="btn-primary" style="text-decoration:none;display:block;text-align:center">✉️ Оформить подписку</a></div>
-<div class="premium-card" style="border-color:var(--gold)"><div style="font-size:13px;color:var(--gold)">Годовой ключ (выгодно)</div><div class="premium-price" style="color:var(--gold)">490 ₽ <small>/ год</small></div><a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20(490%20руб)&body=Здравствуйте!%20Хочу%20приобрести%20ключ%20активации%20Pro-версии%20Трекера%20продаж%20за%20490%20рублей." class="btn-gold" style="text-decoration:none;display:block;text-align:center">✉️ Купить ключ на год</a></div>
-<div class="premium-card"><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Уже есть ключ?</div><input type="text" id="activationKeyInput" class="input-field" placeholder="PRO-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;text-align:center;font-size:15px;letter-spacing:1px"><select id="activationKeyType" class="input-field" style="margin-top:8px"><option value="year">Годовой ключ (490₽)</option><option value="month">Месячная подписка (99₽)</option></select><button class="btn-secondary" id="btnActivate">Активировать</button></div>
-<button class="btn-secondary" id="btnClosePremium" style="margin-top:16px;max-width:380px;width:100%">Продолжить в тестовом режиме</button>
-</div>
-
-<script>
-let appSettings=JSON.parse(localStorage.getItem('appSettings')||'{"brands":[]}');
-let sales=JSON.parse(localStorage.getItem('sales')||'[]');
-let currentBrandId=localStorage.getItem('currentBrandId')||null;
-let appState=JSON.parse(localStorage.getItem('appState')||'{}');
-let productDatabase=JSON.parse(localStorage.getItem('productDatabase')||'[]');
-
-if(!appSettings.brands){appSettings.brands=[];saveSettings()}
-if(!appState.firstLaunchDate){appState.firstLaunchDate=Date.now();appState.isPremium=false;localStorage.setItem('appState',JSON.stringify(appState))}
-
-const TRIAL_DAYS=3;
-const KEY_SECRET="SALES_TRACKER_2024_SECRET";
-
-function saveSettings(){localStorage.setItem('appSettings',JSON.stringify(appSettings))}
-function saveSales(){localStorage.setItem('sales',JSON.stringify(sales))}
-function saveProductDatabase(){localStorage.setItem('productDatabase',JSON.stringify(productDatabase))}
-
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function currentMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
-function formatDate(dateStr){const d=new Date(dateStr);return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})}
-function formatMoney(num){if(num===undefined||num===null||isNaN(num))num=0;return Number(num).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽'}
-
-function showToast(msg,type='success'){const old=document.querySelector('.toast');if(old)old.remove();const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
-
-function getCurrentBrand(){if(!currentBrandId){if(appSettings.brands.length>0){currentBrandId=appSettings.brands[0].id;localStorage.setItem('currentBrandId',currentBrandId)}else return null}return appSettings.brands.find(b=>b.id===currentBrandId)||appSettings.brands[0]}
-function switchBrand(id){currentBrandId=id;localStorage.setItem('currentBrandId',id);renderBrandTabs();renderMainScreen()}
-function detectBrandByName(name){if(!name)return null;const lower=name.toLowerCase();const sorted=[...appSettings.brands].sort((a,b)=>b.name.length-a.name.length);for(const brand of sorted){if(lower.includes(brand.name.toLowerCase()))return brand}return null}
-
-function checkAccess(){if(appState.isPremium){const now=Date.now();const start=appState.subscriptionStart||appState.activatedAt;const type=appState.subscriptionType||'year';const durationMs=type==='month'?30*24*60*60*1000:365*24*60*60*1000;if((now-start)>durationMs){appState.isPremium=false;localStorage.setItem('appState',JSON.stringify(appState));showPremium();return false}return true}const diff=(Date.now()-appState.firstLaunchDate)/(1000*60*60*24);if(diff<=TRIAL_DAYS)return true;showPremium();return false}
-function showPremium(){document.getElementById('premiumOverlay').classList.add('active')}
-function hidePremium(){document.getElementById('premiumOverlay').classList.remove('active')}
-
-function generateChecksum(data){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let hash=0;const str=data+KEY_SECRET;for(let i=0;i<str.length;i++){hash=((hash<<5)-hash)+str.charCodeAt(i);hash=hash&0xFFFFFFFF}let checksum='';const absHash=Math.abs(hash);for(let i=0;i<4;i++)checksum+=chars.charAt((absHash>>(i*5))&31);return checksum}
-function validateKey(key){if(!key||typeof key!=='string')return false;const clean=key.trim().toUpperCase();const pattern=/^PRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;if(!pattern.test(clean))return false;const parts=clean.split('-');return parts[4]===generateChecksum(parts.slice(1,4).join('-'))}
-function activatePro(key,type='year'){const clean=key.trim().toUpperCase();if(!validateKey(clean)){showToast('Неверный ключ','error');return}appState.isPremium=true;appState.activatedAt=Date.now();appState.activationKey=clean;appState.subscriptionType=type;appState.subscriptionStart=Date.now();localStorage.setItem('appState',JSON.stringify(appState));hidePremium();updatePremiumStatus();showToast('Pro активирован!','success');renderMainScreen()}
-
-function updatePremiumStatus(){const el=document.getElementById('premiumStatus');const el2=document.getElementById('premiumStatusText');let html='';if(appState.isPremium){const start=appState.subscriptionStart||appState.activatedAt;const type=appState.subscriptionType||'year';const now=Date.now();const durationMs=type==='month'?30*24*60*60*1000:365*24*60*60*1000;const daysLeft=Math.ceil((durationMs-(now-start))/(1000*60*60*24));if(daysLeft>30)html=`<span style="color:var(--accent)">✅ Pro активен</span><br>Осталось: ~${Math.floor(daysLeft/30)} мес.`;else html=`<span style="color:var(--accent)">✅ Pro активен</span><br>Осталось: ${daysLeft} дн.`}else{const daysLeft=Math.ceil(TRIAL_DAYS-((Date.now()-appState.firstLaunchDate)/(1000*60*60*24)));if(daysLeft>0)html=`⏳ Тест: осталось <strong style="color:var(--accent)">${daysLeft} дн.</strong>`;else html='<span style="color:var(--red)">❌ Тест завершён</span>'}if(el)el.innerHTML=html;if(el2)el2.innerHTML=html+(appState.isPremium?'<br>Доступ открыт.':'')}
-
-function renderBrandTabs(){const c=document.getElementById('brandTabs');if(!c)return;if(appSettings.brands.length===0){c.innerHTML='<div style="color:var(--text-muted);font-size:13px">Добавьте бренд в настройках</div>';return}c.innerHTML=appSettings.brands.map(b=>`<button class="tab ${b.id===currentBrandId?'active':''}" onclick="switchBrand('${b.id}')">${b.name}</button>`).join('')}
-
-function renderMainScreen(){const brand=getCurrentBrand();const label=document.getElementById('brandLabel');if(brand){label.textContent=`${brand.name} · Отчисления: ${brand.percent}%`;label.style.display='block'}else{label.textContent='Добавьте бренд в настройках'}const todayStr=today();document.getElementById('headerDate').textContent=formatDate(todayStr);document.getElementById('todayDate').textContent=formatDate(todayStr);const todaySales=sales.filter(s=>s.date===todayStr&&s.brandId===currentBrandId&&!s.isAD);const todaySum=todaySales.reduce((s,x)=>s+(x.sum||0),0);const todayComm=todaySales.reduce((s,x)=>s+(x.commission||0),0);document.getElementById('todaySum').textContent=formatMoney(todaySum);document.getElementById('todayCount').textContent=todaySales.length;document.getElementById('todayCommission').textContent=formatMoney(todayComm);const monthStr=currentMonth();const monthSales=sales.filter(s=>s.date.indexOf(monthStr)===0&&s.brandId===currentBrandId&&!s.isAD);const monthSum=monthSales.reduce((s,x)=>s+(x.sum||0),0);const monthComm=monthSales.reduce((s,x)=>s+(x.commission||0),0);document.getElementById('monthSum').textContent=formatMoney(monthSum);document.getElementById('monthCount').textContent=monthSales.length;document.getElementById('monthCommission').textContent=formatMoney(monthComm);updatePremiumStatus()}
-
-let scannerStream=null;
-let scannerInterval=null;
-
-function startScanner(){const video=document.getElementById('scannerVideo');const canvas=document.getElementById('scannerCanvas');const ctx=canvas.getContext('2d');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showToast('Камера не поддерживается','error');return}navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).then(stream=>{scannerStream=stream;video.srcObject=stream;video.play();video.onloadedmetadata=()=>video.play();scannerInterval=setInterval(()=>{if(video.readyState===video.HAVE_ENOUGH_DATA){canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);const code=jsQR(imageData.data,imageData.width,imageData.height,{inversionAttempts:'dontInvert'});if(code&&code.data){stopScanner();if(navigator.vibrate)navigator.vibrate(100);handleScanResult(code.data)}
+<div class="card"><h3 style="margin-bottom:12px;font-size:15px">Мои бренды</h3><div id="brandsList"></div><button class="btn btn-secondary" id="btnAddBrand">+ Добавить бренд</button></div>
+<div class="card"><h3 style="margin-bottom:12px;font-size:15px">Данные</h3><button class="btn btn-secondary" id="btnBackup">💾 Резервная копия</button><button class="btn btn-secondary" id="btnRestore">📥 Восстановить</button><input type="file" id="restoreFileInput" accept=".json" style="display:none"></div>
+<div class="card"><h3 style="margin-bottom:8px;font-size:15px">О приложении</h3><div style="color:var(--text-muted);font-size:12px;line-height:1.5">Версия: 3.0<br>Трекер продаж для промоутеров<br>Поддержка: <a href="mailto:Regionalbarnaul@yandex.ru" style="color:var(--accent)">Regionalba

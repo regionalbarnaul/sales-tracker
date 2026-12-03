@@ -9,6 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/eruda@3.0.1/eruda.min.js"></script>
+    <script>eruda.init();</script>
     <style>
         :root {
             --bg: #060a08;
@@ -30,563 +32,106 @@
             --radius: 18px;
             --radius-small: 12px;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: var(--font-main); background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
 
-        body {
-            font-family: var(--font-main);
-            background: var(--bg);
-            color: var(--text);
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-        }
-
-        /* ============ SWIPE ============ */
-        #swipeContainer {
-            display: flex;
-            overflow-x: auto;
-            overflow-y: hidden;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            height: 100vh;
-            width: 100vw;
-        }
+        #swipeContainer { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; height: 100vh; }
         #swipeContainer::-webkit-scrollbar { display: none; }
+        .swipe-screen { min-width: 100vw; width: 100vw; height: 100vh; scroll-snap-align: start; overflow-y: auto; padding-bottom: 60px; }
 
-        .swipe-screen {
-            min-width: 100vw;
-            width: 100vw;
-            height: 100vh;
-            scroll-snap-align: start;
-            scroll-snap-stop: always;
-            overflow-y: auto;
-            overflow-x: hidden;
-            flex-shrink: 0;
-            position: relative;
-            padding-bottom: 60px;
-        }
+        #dots { position: fixed; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; z-index: 150; pointer-events: none; }
+        #dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.35s; pointer-events: auto; cursor: pointer; }
+        #dots span.active { background: var(--accent); width: 24px; border-radius: 4px; }
 
-        /* ============ DOTS ============ */
-        #dots {
-            position: fixed;
-            bottom: 12px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            padding: 8px;
-            z-index: 150;
-            pointer-events: none;
-        }
-        #dots span {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            transition: all 0.35s;
-            pointer-events: auto;
-            cursor: pointer;
-        }
-        #dots span.active {
-            background: var(--accent);
-            width: 24px;
-            border-radius: 4px;
-            box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
-        }
+        .page-header { padding: 16px 20px 12px; position: sticky; top: 0; background: var(--bg); z-index: 10; border-bottom: 1px solid var(--card-border); }
+        .page-header h1 { font-size: 22px; font-weight: 800; }
+        .page-header .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
-        /* ============ HEADER ============ */
-        .page-header {
-            padding: 16px 20px 12px;
-            position: sticky;
-            top: 0;
-            background: var(--bg);
-            z-index: 10;
-            border-bottom: 1px solid var(--card-border);
-        }
-        .page-header h1 {
-            font-size: 22px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .page-header .subtitle {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* ============ CONTENT ============ */
         .content { padding: 16px; }
-
-        .card {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 12px var(--card-shadow);
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 12px 16px;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            border-radius: var(--radius-small);
-            color: var(--text);
-            font-size: 16px;
-            margin-bottom: 12px;
-        }
+        .card { background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+        .input-field { width: 100%; padding: 14px 16px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-small); color: var(--text); font-size: 16px; margin-bottom: 12px; }
         .input-field:focus { outline: none; border-color: var(--accent); }
-
-        .btn-primary {
-            width: 100%;
-            padding: 14px;
-            background: var(--accent);
-            border: none;
-            border-radius: var(--radius-small);
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 8px;
-        }
+        .btn-primary { width: 100%; padding: 16px; background: var(--accent); border: none; border-radius: var(--radius-small); color: white; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
         .btn-primary:active { background: var(--accent-dark); }
+        .btn-secondary { width: 100%; padding: 14px; background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius-small); color: var(--text); font-size: 15px; cursor: pointer; margin-top: 8px; }
+        .btn-gold { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--gold), #f59e0b); border: none; border-radius: var(--radius-small); color: #000; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
 
-        .btn-secondary {
-            width: 100%;
-            padding: 12px;
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            color: var(--text);
-            font-size: 15px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
+        .brand-switcher { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 8px; }
+        .tab { padding: 10px 16px; background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius-small); color: var(--text-muted); font-size: 14px; white-space: nowrap; cursor: pointer; }
+        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .brand-indicator { background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius-small); padding: 12px 16px; margin-bottom: 16px; text-align: center; font-weight: 600; color: var(--accent); font-size: 14px; }
 
-        .btn-gold {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--gold), #f59e0b);
-            border: none;
-            border-radius: var(--radius-small);
-            color: #000;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        /* ============ BRAND SWITCHER ============ */
-        .brand-switcher {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-        }
-        .tab {
-            padding: 10px 16px;
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            color: var(--text-muted);
-            font-size: 14px;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .tab.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
-        }
-
-        .brand-indicator {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            padding: 12px 16px;
-            margin-bottom: 16px;
-            text-align: center;
-            font-weight: 600;
-            color: var(--accent);
-            font-size: 14px;
-        }
-
-        /* ============ STAT CARDS ============ */
-        .stat-card {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 16px;
-            margin-bottom: 12px;
-        }
-        .stat-label {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .stat-value {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--accent);
-            margin-bottom: 4px;
-        }
+        .stat-card { background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+        .stat-label { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .stat-value { font-size: 32px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
         .stat-value.white { color: var(--text); }
-        .stat-sub {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
+        .stat-sub { font-size: 13px; color: var(--text-muted); }
         .stat-sub strong { color: var(--accent); }
 
-        /* ============ TABS (PAGE 3) ============ */
-        .inner-tabs {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 16px;
-            background: var(--card-bg2);
-            border-radius: var(--radius-small);
-            padding: 4px;
-        }
-        .inner-tab {
-            flex: 1;
-            padding: 10px 8px;
-            text-align: center;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        .inner-tab.active {
-            background: var(--accent);
-            color: white;
-        }
+        .inner-tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--card-bg2); border-radius: var(--radius-small); padding: 4px; }
+        .inner-tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+        .inner-tab.active { background: var(--accent); color: white; }
 
-        /* ============ SCANNER ============ */
-        .scanner-wrap {
-            position: relative;
-            width: 100%;
-            height: calc(100vh - 140px);
-            background: #000;
-            overflow: hidden;
-        }
-        #scannerVideo {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .qr-frame {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 250px;
-            height: 250px;
-            border: 3px solid var(--accent);
-            border-radius: 16px;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
-            pointer-events: none;
-        }
-        .qr-hint {
-            position: absolute;
-            bottom: 20px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            color: #fff;
-            font-size: 14px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-            pointer-events: none;
-        }
-        .scanner-controls {
-            padding: 16px;
-        }
+        .scanner-wrap { position: relative; width: 100%; height: calc(100vh - 140px); background: #000; overflow: hidden; }
+        #scannerVideo { width: 100%; height: 100%; object-fit: cover; }
+        .qr-frame { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 250px; height: 250px; border: 3px solid var(--accent); border-radius: 16px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); pointer-events: none; }
+        .qr-hint { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); pointer-events: none; }
+        .scanner-controls { padding: 16px; }
 
-        /* ============ SALE CARD ============ */
-        .sale-card {
-            background: var(--card-bg2);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            padding: 12px;
-            margin-bottom: 8px;
-        }
-        .sale-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-        }
-        .sale-brand {
-            font-size: 12px;
-            color: var(--accent);
-            font-weight: 600;
-        }
-        .sale-date {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-        .sale-name {
-            font-weight: 600;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-        .sale-details {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-        .sale-commission {
-            color: var(--accent);
-            font-weight: 700;
-        }
+        .sale-card { background: var(--card-bg2); border: 1px solid var(--card-border); border-radius: var(--radius-small); padding: 12px; margin-bottom: 8px; }
+        .sale-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .sale-brand { font-size: 12px; color: var(--accent); font-weight: 600; }
+        .sale-date { font-size: 12px; color: var(--text-muted); }
+        .sale-name { font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+        .sale-details { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+        .sale-commission { color: var(--accent); font-weight: 700; }
 
-        /* ============ BRAND CARD ============ */
-        .brand-card {
-            background: var(--card-bg2);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            padding: 12px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .brand-card { background: var(--card-bg2); border: 1px solid var(--card-border); border-radius: var(--radius-small); padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
         .brand-name { font-weight: 600; font-size: 16px; }
         .brand-info { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-        .btn-edit, .btn-delete {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            padding: 6px 10px;
-            color: var(--text);
-            cursor: pointer;
-            margin-left: 4px;
-        }
+        .btn-edit, .btn-delete { background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: 8px; padding: 6px 10px; color: var(--text); cursor: pointer; margin-left: 4px; }
         .btn-delete { color: var(--red); }
 
-        /* ============ COMMISSION ROW ============ */
-        .commission-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 12px 0;
-        }
-        .commission-row span:first-child {
-            color: var(--text-muted);
-            min-width: 100px;
-        }
-        .input-field-small {
-            width: 80px;
-            padding: 8px 12px;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            border-radius: var(--radius-small);
-            color: var(--text);
-            font-size: 16px;
-            text-align: center;
-        }
-        .commission-value {
-            font-weight: 700;
-            color: var(--accent);
-            font-size: 18px;
-        }
+        .form-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .form-row > div { flex: 1; }
+        .form-row label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-row input { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-small); color: var(--text); font-size: 16px; }
 
-        /* ============ REPORT ============ */
-        .period-selector {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-        .date-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .date-row label {
-            min-width: 30px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-        .report-content {
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 16px;
-        }
-        .report-header {
-            text-align: center;
-            margin-bottom: 16px;
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 12px;
-        }
-        .report-header h2 {
-            font-size: 20px;
-            margin-bottom: 6px;
-        }
-        .report-period {
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-        .report-summary {
-            background: var(--card-bg2);
-            border-radius: var(--radius-small);
-            padding: 12px;
-            margin-bottom: 16px;
-        }
-        .report-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--card-border);
-            font-size: 14px;
-        }
-        .report-row:last-child { border-bottom: none; }
-        .report-row span:last-child {
-            font-weight: 700;
-            color: var(--accent);
-        }
-        .brand-report-row {
-            padding: 10px 12px;
-            background: var(--card-bg2);
-            border-radius: var(--radius-small);
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-        .report-details table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-        .report-details th, .report-details td {
-            border: 1px solid var(--card-border);
-            padding: 6px;
-            text-align: left;
-        }
-        .report-details th {
-            background: var(--card-bg2);
-            font-weight: 600;
-        }
+        .commission-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+        .commission-row span:first-child { color: var(--text-muted); min-width: 100px; font-size: 14px; }
+        .commission-value { font-weight: 700; color: var(--accent); font-size: 18px; }
 
-        /* ============ TOAST ============ */
-        .toast {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--card-bg1);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-small);
-            padding: 12px 20px;
-            font-size: 14px;
-            z-index: 3000;
-            animation: slideDown 0.3s ease;
-            max-width: 90%;
-            text-align: center;
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translate(-50%, -20px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
-        }
+        .warning-box { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius-small); padding: 14px; margin-bottom: 16px; }
+        .warning-box h3 { color: var(--gold); font-size: 15px; margin-bottom: 6px; }
+        .warning-box p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1500; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        .modal-card { background: var(--bg); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 20px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; }
+
+        #premiumOverlay { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; overflow-y: auto; }
+        #premiumOverlay.active { display: flex; }
+        .premium-card { background: var(--card-bg1); border: 1px solid var(--accent); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 380px; margin-top: 12px; }
+        .premium-price { font-size: 32px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+        .premium-price small { font-size: 14px; color: var(--text-muted); font-weight: 400; }
+
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--card-bg1); border: 1px solid var(--card-border); border-radius: var(--radius-small); padding: 12px 20px; font-size: 14px; z-index: 3000; animation: slideDown 0.3s ease; max-width: 90%; text-align: center; }
+        @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
         .toast.success { border-color: var(--accent); color: var(--accent); }
         .toast.error { border-color: var(--red); color: var(--red); }
         .toast.warn { border-color: var(--gold); color: var(--gold); }
 
-        /* ============ MODAL ============ */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1500;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            overflow-y: auto;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-card {
-            background: var(--bg);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius);
-            padding: 20px;
-            max-width: 420px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 14px; }
 
-        /* ============ PREMIUM SCREEN ============ */
-        #premiumOverlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: var(--bg);
-            z-index: 2000;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 30px;
-            text-align: center;
-            overflow-y: auto;
-        }
-        #premiumOverlay.active { display: flex; }
-        .premium-card {
-            background: var(--card-bg1);
-            border: 1px solid var(--accent);
-            border-radius: var(--radius);
-            padding: 20px;
-            width: 100%;
-            max-width: 380px;
-            margin-top: 20px;
-        }
-        .premium-price {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--accent);
-            margin: 8px 0;
-        }
-        .premium-price small {
-            font-size: 14px;
-            color: var(--text-muted);
-            font-weight: 400;
-        }
-
-        /* ============ PRINT ============ */
         @media print {
             body * { visibility: hidden; }
             #printArea, #printArea * { visibility: visible; }
-            #printArea {
-                position: absolute;
-                left: 0; top: 0;
-                width: 100%;
-                background: white;
-                color: black;
-                padding: 20mm;
-            }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 20mm; }
             table { width: 100%; border-collapse: collapse; font-size: 10pt; }
             th, td { border: 1px solid #000; padding: 4px 8px; text-align: left; }
             th { background: #f0f0f0; font-weight: bold; }
             h1, h2, h3 { color: #000; }
             .report-row, .brand-report-row { color: #000; }
-        }
-
-        .empty-state {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 40px 20px;
-            font-size: 14px;
         }
     </style>
 </head>
@@ -594,7 +139,7 @@
 
 <div id="swipeContainer">
 
-    <!-- ============ СТРАНИЦА 1: ГЛАВНАЯ ============ -->
+    <!-- СТРАНИЦА 1: ГЛАВНАЯ -->
     <div class="swipe-screen" id="page-home">
         <div class="page-header">
             <h1>📊 Трекер продаж</h1>
@@ -605,22 +150,15 @@
             <div id="brandLabel" class="brand-indicator">Добавьте бренд в настройках</div>
 
             <div class="stat-card">
-                <div class="stat-label">
-                    <span>Сегодня</span>
-                    <span id="todayDate"></span>
-                </div>
+                <div class="stat-label"><span>Сегодня</span><span id="todayDate"></span></div>
                 <div class="stat-value" id="todaySum">0 ₽</div>
-                <div class="stat-sub">
-                    <span id="todayCount">0</span> продаж · Отчисления: <strong id="todayCommission">0 ₽</strong>
-                </div>
+                <div class="stat-sub"><span id="todayCount">0</span> продаж · Отчисления: <strong id="todayCommission">0 ₽</strong></div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-label"><span>Месяц</span></div>
                 <div class="stat-value white" id="monthSum">0 ₽</div>
-                <div class="stat-sub">
-                    <span id="monthCount">0</span> продаж · Отчисления: <strong id="monthCommission">0 ₽</strong>
-                </div>
+                <div class="stat-sub"><span id="monthCount">0</span> продаж · Отчисления: <strong id="monthCommission">0 ₽</strong></div>
             </div>
 
             <button class="btn-gold" id="btnBuyPro">👑 Купить Pro — от 99 ₽/мес</button>
@@ -628,7 +166,7 @@
         </div>
     </div>
 
-    <!-- ============ СТРАНИЦА 2: СКАНЕР ============ -->
+    <!-- СТРАНИЦА 2: СКАНЕР -->
     <div class="swipe-screen" id="page-scanner">
         <div class="page-header">
             <h1>📷 Сканер</h1>
@@ -646,14 +184,14 @@
                 <button class="btn-secondary" id="btnTakePhoto">📸 Сделать фото ценника</button>
                 <div class="card" style="margin-top:12px;">
                     <div style="color:var(--text-muted);font-size:13px;margin-bottom:8px;">Или введите данные вручную:</div>
-                    <input type="text" id="manualInput" class="input-field" placeholder="Например: Холодильник Haier 12345678 50000 руб">
+                    <input type="text" id="manualInput" class="input-field" placeholder="Например: https://www.dns-shop.ru/product/343b1b0de2214292/...">
                     <button class="btn-secondary" id="btnManualScan">Обработать текст</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ============ СТРАНИЦА 3: ИСТОРИЯ / ОТЧЁТ / НАСТРОЙКИ ============ -->
+    <!-- СТРАНИЦА 3: МЕНЮ -->
     <div class="swipe-screen" id="page-more">
         <div class="page-header">
             <h1>📋 Меню</h1>
@@ -665,76 +203,55 @@
                 <div class="inner-tab" data-tab="settings">Настройки</div>
             </div>
 
-            <!-- TAB: ИСТОРИЯ -->
-            <div id="tab-history">
-                <div id="historyList"></div>
-            </div>
+            <div id="tab-history"><div id="historyList"></div></div>
 
-            <!-- TAB: ОТЧЁТ -->
             <div id="tab-report" style="display:none;">
-                <div class="period-selector">
-                    <div class="date-row">
-                        <label>С:</label>
-                        <input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0;">
-                    </div>
-                    <div class="date-row">
-                        <label>По:</label>
-                        <input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0;">
+                <div class="period-selector card">
+                    <div class="form-row">
+                        <div><label>С:</label><input type="date" id="reportDateFrom" class="input-field" style="margin-bottom:0;"></div>
+                        <div><label>По:</label><input type="date" id="reportDateTo" class="input-field" style="margin-bottom:0;"></div>
                     </div>
                     <button class="btn-primary" id="btnGenerateReport">Сформировать отчёт</button>
                 </div>
-                <div id="reportContent" class="report-content" style="display:none;">
+                <div id="reportContent" class="card" style="display:none;">
                     <div id="printArea">
-                        <div class="report-header">
+                        <div style="text-align:center;margin-bottom:16px;border-bottom:2px solid var(--accent);padding-bottom:12px;">
                             <h2>Отчёт о продажах</h2>
-                            <div class="report-period" id="reportPeriodText"></div>
+                            <div id="reportPeriodText" style="color:var(--text-muted);font-size:13px;"></div>
                         </div>
-                        <div class="report-summary">
-                            <div class="report-row"><span>Всего продаж:</span><span id="reportTotalSales">0</span></div>
-                            <div class="report-row"><span>Общая сумма:</span><span id="reportTotalSum">0 ₽</span></div>
-                            <div class="report-row"><span>Отчисления:</span><span id="reportTotalCommission">0 ₽</span></div>
+                        <div style="background:var(--card-bg2);border-radius:var(--radius-small);padding:12px;margin-bottom:16px;">
+                            <div class="commission-row"><span>Всего продаж:</span><span id="reportTotalSales" class="commission-value">0</span></div>
+                            <div class="commission-row"><span>Общая сумма:</span><span id="reportTotalSum" class="commission-value">0 ₽</span></div>
+                            <div class="commission-row"><span>Отчисления:</span><span id="reportTotalCommission" class="commission-value">0 ₽</span></div>
                         </div>
-                        <div class="report-by-brand">
-                            <h3 style="margin-bottom:8px;">По брендам:</h3>
-                            <div id="reportBrandsList"></div>
-                        </div>
-                        <div class="report-details">
-                            <h3 style="margin-bottom:8px;">Детализация:</h3>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Дата</th><th>Бренд</th><th>Артикул</th>
-                                        <th>Товар</th><th>Сумма</th><th>%</th><th>Отчисл.</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="reportTableBody"></tbody>
-                            </table>
-                        </div>
+                        <h3 style="margin-bottom:8px;">По брендам:</h3>
+                        <div id="reportBrandsList"></div>
+                        <h3 style="margin:16px 0 8px;">Детализация:</h3>
+                        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                            <thead><tr style="background:var(--card-bg2);"><th style="border:1px solid var(--card-border);padding:6px;">Дата</th><th style="border:1px solid var(--card-border);padding:6px;">Бренд</th><th style="border:1px solid var(--card-border);padding:6px;">Артикул</th><th style="border:1px solid var(--card-border);padding:6px;">Товар</th><th style="border:1px solid var(--card-border);padding:6px;">Кол-во</th><th style="border:1px solid var(--card-border);padding:6px;">Цена</th><th style="border:1px solid var(--card-border);padding:6px;">%</th><th style="border:1px solid var(--card-border);padding:6px;">Отчисл.</th></tr></thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
                     </div>
                     <button class="btn-primary" id="btnPrintReport" style="margin-top:12px;">🖨 Печать / PDF</button>
                 </div>
             </div>
 
-            <!-- TAB: НАСТРОЙКИ -->
             <div id="tab-settings" style="display:none;">
                 <div class="card" style="border-color:var(--accent);">
                     <h3 style="margin-bottom:8px;color:var(--accent);font-size:15px;">👑 Статус</h3>
                     <div id="premiumStatusText" style="font-size:13px;color:var(--text-muted);"></div>
                 </div>
-
                 <div class="card">
                     <h3 style="margin-bottom:12px;font-size:15px;">Мои бренды</h3>
                     <div id="brandsList"></div>
                     <button class="btn-secondary" id="btnAddBrand">+ Добавить бренд</button>
                 </div>
-
                 <div class="card">
                     <h3 style="margin-bottom:12px;font-size:15px;">Данные</h3>
                     <button class="btn-secondary" id="btnBackup">💾 Создать резервную копию</button>
                     <button class="btn-secondary" id="btnRestore">📥 Восстановить из копии</button>
                     <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
                 </div>
-
                 <div class="card">
                     <h3 style="margin-bottom:8px;font-size:15px;">О приложении</h3>
                     <div style="color:var(--text-muted);font-size:12px;line-height:1.5;">
@@ -749,37 +266,47 @@
 
 </div>
 
-<!-- ============ DOTS ============ -->
 <div id="dots">
     <span data-page="0" class="active"></span>
     <span data-page="1"></span>
     <span data-page="2"></span>
 </div>
 
-<!-- ============ МОДАЛКА: ДОБАВЛЕНИЕ ПРОДАЖИ ============ -->
+<!-- МОДАЛКА: ДОБАВЛЕНИЕ ПРОДАЖИ -->
 <div class="modal-overlay" id="modalAddSale">
     <div class="modal-card">
-        <h2 style="margin-bottom:16px;">Новая продажа</h2>
+        <h2 style="margin-bottom:12px;">Новая продажа</h2>
         <div id="addBrandLabel" class="brand-indicator">Бренд не выбран</div>
+        <div id="newProductWarning" class="warning-box" style="display:none;">
+            <h3>⚠️ Новый артикул</h3>
+            <p>Названия нет в базе. Введите его в поле «Товар» — оно сохранится при продаже.</p>
+        </div>
         <input type="text" id="inputArt" class="input-field" placeholder="Артикул">
         <input type="text" id="inputName" class="input-field" placeholder="Название товара">
-        <input type="number" id="inputSum" class="input-field" placeholder="Сумма продажи" step="0.01">
+        <div class="form-row">
+            <div><label>Количество</label><input type="number" id="inputQty" value="1" min="1" step="1"></div>
+            <div><label>Цена за штуку (₽)</label><input type="number" id="inputPrice" placeholder="0" step="1" inputmode="numeric"></div>
+        </div>
         <div class="commission-row">
             <span>Процент:</span>
-            <input type="number" id="inputPercent" class="input-field-small" placeholder="%" step="0.1" readonly>
+            <input type="number" id="inputPercent" class="input-field" style="width:80px;margin:0;" placeholder="%" step="0.1">
             <span>%</span>
+        </div>
+        <div class="commission-row">
+            <span>Итого сумма:</span>
+            <span id="totalSumPreview" class="commission-value" style="color:var(--text);">0 ₽</span>
         </div>
         <div class="commission-row">
             <span>Отчисления:</span>
             <span id="commissionPreview" class="commission-value">0.00 ₽</span>
         </div>
         <input type="date" id="inputDate" class="input-field">
-        <button class="btn-primary" id="btnSaveSale">Сохранить продажу</button>
+        <button class="btn-primary" id="btnSaveSale">💾 Сохранить продажу</button>
         <button class="btn-secondary" id="btnCancelSale">Отмена</button>
     </div>
 </div>
 
-<!-- ============ МОДАЛКА: БРЕНД ============ -->
+<!-- МОДАЛКА: БРЕНД -->
 <div class="modal-overlay" id="modalBrand">
     <div class="modal-card">
         <h3 style="margin-bottom:16px;" id="brandModalTitle">Новый бренд</h3>
@@ -792,7 +319,7 @@
     </div>
 </div>
 
-<!-- ============ МОДАЛКА: БЭКАП ============ -->
+<!-- МОДАЛКА: БЭКАП -->
 <div class="modal-overlay" id="modalBackup">
     <div class="modal-card">
         <h3 style="margin-bottom:16px;">Резервная копия</h3>
@@ -803,36 +330,32 @@
     </div>
 </div>
 
-<!-- ============ ЭКРАН PREMIUM ============ -->
+<!-- ЭКРАН PREMIUM -->
 <div id="premiumOverlay">
     <div style="font-size:64px;margin-bottom:16px;">👑</div>
     <h2 style="margin-bottom:8px;">Разблокируйте Pro</h2>
     <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;line-height:1.5;max-width:320px;">
         Неограниченный доступ, мультибрендовость, отчёты и сканирование без ограничений.
     </p>
-
     <div class="premium-card">
         <div style="font-size:13px;color:var(--text-muted);">Подписка</div>
         <div class="premium-price">99 ₽ <small>/ месяц</small></div>
-        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20подписки%20Трекер%20(99%20руб%2Fмес)&body=Здравствуйте!%20Хочу%20оформить%20подписку%20на%20Трекер%20продаж%20за%2099%20рублей%20в%20месяц." class="btn-primary" style="text-decoration:none;display:block;text-align:center;">
-            ✉️ Оформить подписку
-        </a>
+        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Подписка%20Трекер%20(99%20руб%2Fмес)&body=Здравствуйте!%20Хочу%20оформить%20подписку%20на%20месяц%20за%2099%20рублей." class="btn-primary" style="text-decoration:none;display:block;text-align:center;">✉️ Оформить подписку</a>
     </div>
-
-    <div class="premium-card" style="margin-top:12px;border-color:var(--gold);">
+    <div class="premium-card" style="border-color:var(--gold);">
         <div style="font-size:13px;color:var(--gold);">Годовой ключ (выгодно)</div>
-        <div class="premium-price" style="color:var(--gold);">490 ₽ <small>/ навсегда</small></div>
-        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20(490%20руб)&body=Здравствуйте!%20Хочу%20приобрести%20ключ%20активации%20Pro-версии%20Трекера%20продаж%20за%20490%20рублей." class="btn-gold" style="text-decoration:none;display:block;text-align:center;">
-            ✉️ Купить ключ на год
-        </a>
+        <div class="premium-price" style="color:var(--gold);">490 ₽ <small>/ год</small></div>
+        <a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20(490%20руб)&body=Здравствуйте!%20Хочу%20приобрести%20ключ%20активации%20Pro-версии%20Трекера%20продаж%20за%20490%20рублей." class="btn-gold" style="text-decoration:none;display:block;text-align:center;">✉️ Купить ключ на год</a>
     </div>
-
-    <div class="premium-card" style="margin-top:12px;">
+    <div class="premium-card">
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Уже есть ключ?</div>
         <input type="text" id="activationKeyInput" class="input-field" placeholder="PRO-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;text-align:center;font-size:15px;letter-spacing:1px;">
+        <select id="activationKeyType" class="input-field" style="margin-top:8px;">
+            <option value="year">Годовой ключ (490₽)</option>
+            <option value="month">Месячная подписка (99₽)</option>
+        </select>
         <button class="btn-secondary" id="btnActivate">Активировать</button>
     </div>
-
     <button class="btn-secondary" id="btnClosePremium" style="margin-top:16px;max-width:380px;width:100%;">Продолжить в тестовом режиме</button>
 </div>
 
@@ -842,6 +365,7 @@ let appSettings = JSON.parse(localStorage.getItem('appSettings') || '{"brands":[
 let sales = JSON.parse(localStorage.getItem('sales') || '[]');
 let currentBrandId = localStorage.getItem('currentBrandId') || null;
 let appState = JSON.parse(localStorage.getItem('appState') || '{}');
+let productDatabase = JSON.parse(localStorage.getItem('productDatabase') || '[]');
 
 if (!appSettings.brands) { appSettings.brands = []; saveSettings(); }
 if (!appState.firstLaunchDate) {
@@ -855,6 +379,7 @@ const KEY_SECRET = "SALES_TRACKER_2024_SECRET";
 
 function saveSettings() { localStorage.setItem('appSettings', JSON.stringify(appSettings)); }
 function saveSales() { localStorage.setItem('sales', JSON.stringify(sales)); }
+function saveProductDatabase() { localStorage.setItem('productDatabase', JSON.stringify(productDatabase)); }
 
 function today() {
     const d = new Date();
@@ -898,19 +423,38 @@ function switchBrand(id) {
     renderBrandTabs();
     renderMainScreen();
 }
+function detectBrandByName(name) {
+    if (!name) return null;
+    const lower = name.toLowerCase();
+    const sorted = [...appSettings.brands].sort((a, b) => b.name.length - a.name.length);
+    for (const brand of sorted) {
+        if (lower.includes(brand.name.toLowerCase())) return brand;
+    }
+    return null;
+}
 
 // ============ PREMIUM ============
 function checkAccess() {
-    if (appState.isPremium) return true;
+    if (appState.isPremium) {
+        const now = Date.now();
+        const start = appState.subscriptionStart || appState.activatedAt;
+        const type = appState.subscriptionType || 'year';
+        const durationMs = type === 'month' ? 30 * 24 * 60 * 60 * 1000 : 365 * 24 * 60 * 60 * 1000;
+        if ((now - start) > durationMs) {
+            appState.isPremium = false;
+            localStorage.setItem('appState', JSON.stringify(appState));
+            showPremium();
+            return false;
+        }
+        return true;
+    }
     const diff = (Date.now() - appState.firstLaunchDate) / (1000 * 60 * 60 * 24);
-    return diff <= TRIAL_DAYS;
+    if (diff <= TRIAL_DAYS) return true;
+    showPremium();
+    return false;
 }
-function showPremium() {
-    document.getElementById('premiumOverlay').classList.add('active');
-}
-function hidePremium() {
-    document.getElementById('premiumOverlay').classList.remove('active');
-}
+function showPremium() { document.getElementById('premiumOverlay').classList.add('active'); }
+function hidePremium() { document.getElementById('premiumOverlay').classList.remove('active'); }
 
 function generateChecksum(data) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -931,20 +475,42 @@ function validateKey(key) {
     const pattern = /^PRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
     if (!pattern.test(clean)) return false;
     const parts = clean.split('-');
-    const data = parts.slice(1, 4).join('-');
-    return parts[4] === generateChecksum(data);
+    return parts[4] === generateChecksum(parts.slice(1, 4).join('-'));
 }
-function activatePro(key) {
+function activatePro(key, type = 'year') {
     const clean = key.trim().toUpperCase();
     if (!validateKey(clean)) { showToast('Неверный ключ', 'error'); return; }
     appState.isPremium = true;
     appState.activatedAt = Date.now();
     appState.activationKey = clean;
+    appState.subscriptionType = type;
+    appState.subscriptionStart = Date.now();
     localStorage.setItem('appState', JSON.stringify(appState));
     hidePremium();
     updatePremiumStatus();
     showToast('Pro активирован!', 'success');
     renderMainScreen();
+}
+
+function updatePremiumStatus() {
+    const el = document.getElementById('premiumStatus');
+    const el2 = document.getElementById('premiumStatusText');
+    let html = '';
+    if (appState.isPremium) {
+        const start = appState.subscriptionStart || appState.activatedAt;
+        const type = appState.subscriptionType || 'year';
+        const now = Date.now();
+        const durationMs = type === 'month' ? 30 * 24 * 60 * 60 * 1000 : 365 * 24 * 60 * 60 * 1000;
+        const daysLeft = Math.ceil((durationMs - (now - start)) / (1000 * 60 * 60 * 24));
+        if (daysLeft > 30) html = `<span style="color:var(--accent);">✅ Pro активен</span><br>Осталось: ~${Math.floor(daysLeft / 30)} мес.`;
+        else html = `<span style="color:var(--accent);">✅ Pro активен</span><br>Осталось: ${daysLeft} дн.`;
+    } else {
+        const daysLeft = Math.ceil(TRIAL_DAYS - ((Date.now() - appState.firstLaunchDate) / (1000 * 60 * 60 * 24)));
+        if (daysLeft > 0) html = `⏳ Тест: осталось <strong style="color:var(--accent);">${daysLeft} дн.</strong>`;
+        else html = '<span style="color:var(--red);">❌ Тест завершён</span>';
+    }
+    if (el) el.innerHTML = html;
+    if (el2) el2.innerHTML = html + (appState.isPremium ? '<br>Доступ открыт.' : '');
 }
 
 // ============ РЕНДЕР ГЛАВНОЙ ============
@@ -992,21 +558,6 @@ function renderMainScreen() {
     updatePremiumStatus();
 }
 
-function updatePremiumStatus() {
-    const el = document.getElementById('premiumStatus');
-    const el2 = document.getElementById('premiumStatusText');
-    let html = '';
-    if (appState.isPremium) {
-        html = '<span style="color:var(--accent);">✅ Pro активен</span>';
-    } else {
-        const daysLeft = Math.ceil(TRIAL_DAYS - ((Date.now() - appState.firstLaunchDate) / (1000 * 60 * 60 * 24)));
-        if (daysLeft > 0) html = `⏳ Тест: осталось <strong style="color:var(--accent);">${daysLeft} дн.</strong>`;
-        else html = '<span style="color:var(--red);">❌ Тест завершён</span>';
-    }
-    if (el) el.innerHTML = html;
-    if (el2) el2.innerHTML = html + (appState.isPremium ? '<br>Доступ открыт навсегда.' : '');
-}
-
 // ============ СКАНЕР ============
 let scannerStream = null;
 let scannerInterval = null;
@@ -1046,7 +597,7 @@ function startScanner() {
         }, 200);
     }).catch(err => {
         console.error('Camera error:', err);
-        if (err.name === 'NotAllowedError') showToast('Разрешите доступ к камере в настройках браузера', 'error');
+        if (err.name === 'NotAllowedError') showToast('Разрешите доступ к камере', 'error');
         else if (err.name === 'NotFoundError') showToast('Камера не найдена', 'error');
         else showToast('Ошибка камеры: ' + err.message, 'error');
     });
@@ -1059,65 +610,64 @@ function stopScanner() {
     if (video) video.srcObject = null;
 }
 
-// ============ ПАРСЕР QR (УЛУЧШЕННЫЙ) ============
+// ============ ПАРСЕР QR + URL ДНС ============
 function parsePriceTagData(text) {
-    const result = { art: '', name: '', price: 0 };
+    const result = { art: '', name: '', price: 0, dnsId: '' };
     if (!text || !text.trim()) return result;
     const clean = text.trim();
 
-    // 1. JSON
+    const dnsMatch = clean.match(/dns-shop\.ru\/product\/([a-z0-9]+)\/([^\/\?]+)/i);
+    if (dnsMatch) {
+        result.dnsId = dnsMatch[1];
+        const slug = dnsMatch[2].toLowerCase();
+        const parts = slug.split('-').filter(p => p.length > 0);
+        for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            if (/[a-z]/.test(p) && /\d/.test(p) && p.length >= 6) {
+                result.art = p.toUpperCase();
+                break;
+            }
+        }
+        const nameParts = parts.slice(0, 2);
+        result.name = transliterateToRussian(nameParts.join(' '));
+        return result;
+    }
+
+    if (clean.startsWith('http://') || clean.startsWith('https://')) {
+        const urlArtMatch = clean.match(/\/([a-z0-9]{8,20})\/(?:$|\?|\/)/i);
+        if (urlArtMatch) result.art = urlArtMatch[1].toUpperCase();
+        return result;
+    }
+
     if (clean.startsWith('{') && clean.endsWith('}')) {
         try {
             const obj = JSON.parse(clean);
             if (obj.art) result.art = String(obj.art);
             if (obj.name) result.name = String(obj.name);
             if (obj.price) result.price = parseFloat(String(obj.price).replace(',', '.'));
-            if (obj.sum) result.price = parseFloat(String(obj.sum).replace(',', '.'));
-            if (obj.cost) result.price = parseFloat(String(obj.cost).replace(',', '.'));
             return result;
         } catch (e) {}
     }
 
-    // 2. URL
-    if (clean.startsWith('http://') || clean.startsWith('https://')) {
-        const m = clean.match(/\/(\d{6,8})\//) || clean.match(/id=(\d{6,8})/i) || clean.match(/p=(\d{6,8})/i);
-        if (m) result.art = m[1];
-        return result;
-    }
+    const artMatch = clean.match(/\b([A-Z]{1,6}\d{2,}[A-Z0-9]{0,15})\b/i);
+    if (artMatch) result.art = artMatch[1].toUpperCase();
 
-    // 3. Ищем цену — несколько стратегий
-    // Стратегия А: число + "руб/р./₽"
-    const priceRub = clean.match(/(\d{1,3}(?:[\s.]\d{3})*(?:,\d{1,2})?)\s*(руб|р\.?|₽|RUB)/i);
+    const priceRub = clean.match(/(\d{1,3}(?:[\s.]\d{3})+)\s*(руб|р\.?|₽|RUB)/i);
     if (priceRub) {
         result.price = parseFloat(priceRub[1].replace(/[\s.]/g, '').replace(',', '.'));
-    }
-    // Стратегия Б: большое число (4-7 цифр), возможно с пробелами
-    if (result.price === 0) {
-        const bigNums = clean.match(/\b(\d{1,3}(?:[\s]\d{3}){1,2})\b/g);
+    } else {
+        const bigNums = clean.match(/\b(\d{1,3}\s\d{3})\b/g);
         if (bigNums && bigNums.length > 0) {
-            const nums = bigNums.map(n => parseInt(n.replace(/\s/g, '')));
-            result.price = Math.max(...nums);
-        }
-    }
-    // Стратегия В: любое число от 1000 до 9999999
-    if (result.price === 0) {
-        const allNums = clean.match(/\b(\d{4,7})\b/g);
-        if (allNums && allNums.length > 0) {
-            result.price = Math.max(...allNums.map(n => parseInt(n)));
+            result.price = Math.max(...bigNums.map(n => parseInt(n.replace(/\s/g, ''))));
         }
     }
 
-    // 4. Артикул (6-8 цифр)
-    const artMatch = clean.match(/\b(\d{6,8})\b/);
-    if (artMatch) result.art = artMatch[1];
-
-    // 5. Название — всё остальное
     let nameText = clean;
-    if (result.art) nameText = nameText.replace(new RegExp(result.art, 'g'), '');
-    if (result.price > 0) nameText = nameText.replace(new RegExp(result.price.toString().replace('.', '\\.'), 'g'), '');
+    if (result.art) nameText = nameText.replace(new RegExp(result.art, 'gi'), '');
+    if (result.price > 0) nameText = nameText.replace(new RegExp(String(result.price).replace('.', '\\.'), 'g'), '');
     result.name = nameText
         .replace(/\d+/g, '')
-        .replace(/руб|р\.?|₽|RUB|арт\.?|article|name|price|sum|cost/gi, '')
+        .replace(/руб|р\.?|₽|RUB/gi, '')
         .replace(/[^a-zA-Zа-яА-ЯёЁ\s\-]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
@@ -1126,19 +676,53 @@ function parsePriceTagData(text) {
     return result;
 }
 
-// ============ УМНОЕ ОПРЕДЕЛЕНИЕ БРЕНДА ============
-function detectBrandByName(name) {
-    if (!name) return null;
-    const lower = name.toLowerCase();
-    const sorted = [...appSettings.brands].sort((a, b) => b.name.length - a.name.length);
-    for (const brand of sorted) {
-        if (lower.includes(brand.name.toLowerCase())) return brand;
-    }
-    return null;
+function transliterateToRussian(slug) {
+    if (!slug) return '';
+    const map = {
+        'elektriceskij': 'электрический', 'elektricheskij': 'электрический',
+        'duhovoj': 'духовой', 'skaf': 'шкаф', 'holodilnik': 'холодильник',
+        'stiralnaja': 'стиральная', 'stiralnaya': 'стиральная', 'mashina': 'машина',
+        'televizor': 'телевизор', 'mikrovolnovka': 'микроволновка', 'pech': 'печь',
+        'varojnaja': 'варочная', 'panel': 'панель', 'posudomoechnaja': 'посудомоечная',
+        'kondicioner': 'кондиционер', 'pylesos': 'пылесос', 'koftovar': 'кофевар',
+        'blender': 'блендер', 'myasorubka': 'мясорубка',
+        'chernyj': 'чёрный', 'belij': 'белый', 'seryj': 'серый', 'serebristyj': 'серебристый',
+        'inox': 'нержавеющий', 'vstraivaemyj': 'встраиваемый', 'otdelnostojashij': 'отдельностоящий',
+        'invertor': 'инвертор', 'invertornyj': 'инверторный',
+        'no frost': 'No Frost', 'nofrost': 'No Frost', 'wi-fi': 'WiFi', 'wifi': 'WiFi', 'smart': 'Smart'
+    };
+    let result = slug;
+    Object.keys(map).forEach(en => {
+        result = result.replace(new RegExp('\\b' + en + '\\b', 'gi'), map[en]);
+    });
+    result = result.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    if (result.length > 0) result = result.charAt(0).toUpperCase() + result.slice(1);
+    return result;
 }
 
-// ============ ОБРАБОТКА СКАНА ============
-function handleScanResult(text) {
+// ============ ПОЛУЧЕНИЕ ЦЕНЫ С ДНС ============
+async function getDnsPrice(dnsId) {
+    try {
+        const proxyUrl = 'https://api.allorigins.win/get?url=' +
+            encodeURIComponent('https://www.dns-shop.ru/product/' + dnsId + '/');
+        const response = await fetch(proxyUrl);
+        const data = await response.json();
+        const html = data.contents || '';
+        const priceMatch = html.match(/"price"\s*:\s*(\d{3,7})/) ||
+                          html.match(/(\d{1,3}[\s]?\d{3})\s*₽/);
+        if (priceMatch) {
+            const price = parseInt(priceMatch[1].replace(/\s/g, ''));
+            if (price > 100 && price < 10000000) return price;
+        }
+        return 0;
+    } catch (err) {
+        console.error('DNS price error:', err);
+        return 0;
+    }
+}
+
+// ============ ОБРАБОТКА СКАНИРОВАНИЯ ============
+async function handleScanResult(text) {
     if (!text || !text.trim()) { showToast('Пустой QR', 'error'); return; }
 
     const data = parsePriceTagData(text);
@@ -1154,26 +738,61 @@ function handleScanResult(text) {
 
     const brand = getCurrentBrand();
 
-    if (data.art) document.getElementById('inputArt').value = data.art;
-    if (data.name) document.getElementById('inputName').value = data.name;
-    if (data.price > 0) document.getElementById('inputSum').value = data.price;
+    // Проверяем локальную базу товаров
+    const existingProduct = productDatabase.find(p => p.art === data.art);
+    let productName = '';
+    let isNewProduct = false;
 
+    if (existingProduct) {
+        productName = existingProduct.name;
+        showToast('Товар найден в базе', 'success');
+    } else {
+        productName = data.name || `Товар ${data.art}`;
+        isNewProduct = true;
+    }
+
+    document.getElementById('inputArt').value = data.art || '';
+    document.getElementById('inputName').value = productName;
+    document.getElementById('inputQty').value = '1';
     document.getElementById('inputPercent').value = brand.percent;
-    document.getElementById('inputPercent').readOnly = true;
+    document.getElementById('inputDate').value = today();
 
     const lbl = document.getElementById('addBrandLabel');
     if (lbl) lbl.textContent = `Бренд: ${brand.name} · ${brand.percent}%`;
 
+    document.getElementById('newProductWarning').style.display = isNewProduct ? 'block' : 'none';
+
     calculateCommission();
     document.getElementById('modalAddSale').classList.add('active');
 
-    if (data.price === 0) setTimeout(() => document.getElementById('inputSum').focus(), 300);
+    // Если есть ID ДНС — тянем цену с сайта
+    if (data.dnsId) {
+        showToast('Загружаю цену с ДНС...', 'warn');
+        const price = await getDnsPrice(data.dnsId);
+        if (price > 0) {
+            document.getElementById('inputPrice').value = price;
+            calculateCommission();
+            showToast('Цена загружена: ' + price.toLocaleString('ru-RU') + ' ₽', 'success');
+        } else {
+            showToast('Введите цену с ценника', 'warn');
+            setTimeout(() => document.getElementById('inputPrice').focus(), 300);
+        }
+    } else {
+        setTimeout(() => document.getElementById('inputPrice').focus(), 300);
+    }
 }
 
+// ============ ФОРМА ПРОДАЖИ ============
 function calculateCommission() {
-    const sum = parseFloat(document.getElementById('inputSum').value) || 0;
+    const qty = parseFloat(document.getElementById('inputQty').value) || 1;
+    const price = parseFloat(document.getElementById('inputPrice').value) || 0;
     const percent = parseFloat(document.getElementById('inputPercent').value) || 0;
+    const sum = qty * price;
     const comm = sum * percent / 100;
+
+    const totalEl = document.getElementById('totalSumPreview');
+    if (totalEl) totalEl.textContent = sum.toLocaleString('ru-RU') + ' ₽';
+
     const p = document.getElementById('commissionPreview');
     if (p) {
         p.textContent = comm.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
@@ -1184,14 +803,35 @@ function calculateCommission() {
 function saveSale() {
     const brand = getCurrentBrand();
     if (!brand) { showToast('Нет бренда', 'error'); return; }
-    const sum = parseFloat(document.getElementById('inputSum').value) || 0;
-    if (sum <= 0) { showToast('Введите сумму', 'warn'); return; }
+
+    const qty = parseFloat(document.getElementById('inputQty').value) || 1;
+    const price = parseFloat(document.getElementById('inputPrice').value) || 0;
+    const sum = qty * price;
+
+    if (sum <= 0) { showToast('Введите цену', 'warn'); return; }
+
+    const art = document.getElementById('inputArt').value.trim();
+    const name = document.getElementById('inputName').value.trim();
+
+    // Сохраняем товар в локальную базу
+    if (art && name) {
+        const existing = productDatabase.find(p => p.art === art);
+        if (existing) {
+            existing.name = name;
+            existing.lastUsed = Date.now();
+        } else {
+            productDatabase.push({ art, name, createdAt: Date.now(), lastUsed: Date.now() });
+        }
+        saveProductDatabase();
+    }
 
     sales.push({
         id: 'sale_' + Date.now(),
         brandId: brand.id,
-        art: document.getElementById('inputArt').value.trim(),
-        name: document.getElementById('inputName').value.trim(),
+        art: art,
+        name: name,
+        qty: qty,
+        price: price,
         sum: sum,
         percent: brand.percent,
         commission: sum * brand.percent / 100,
@@ -1202,8 +842,11 @@ function saveSale() {
 
     document.getElementById('inputArt').value = '';
     document.getElementById('inputName').value = '';
-    document.getElementById('inputSum').value = '';
+    document.getElementById('inputQty').value = '1';
+    document.getElementById('inputPrice').value = '';
     document.getElementById('commissionPreview').textContent = '0.00 ₽';
+    document.getElementById('totalSumPreview').textContent = '0 ₽';
+    document.getElementById('newProductWarning').style.display = 'none';
     document.getElementById('modalAddSale').classList.remove('active');
 
     renderMainScreen();
@@ -1230,7 +873,7 @@ function renderHistory() {
             </div>
             <div class="sale-name">${s.name || 'Без названия'}</div>
             <div class="sale-details">
-                <span>${formatMoney(s.sum)} · ${s.percent}%</span>
+                <span>${s.qty} шт × ${formatMoney(s.price)} = ${formatMoney(s.sum)} · ${s.percent}%</span>
                 <span class="sale-commission">+${formatMoney(s.commission)}</span>
             </div>
             <button onclick="deleteSale('${s.id}')" style="margin-top:8px;background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;">Удалить</button>
@@ -1271,20 +914,21 @@ function generateReport(from, to) {
 
     document.getElementById('reportBrandsList').innerHTML = Object.keys(brandsData).map(n => {
         const d = brandsData[n];
-        return `<div class="brand-report-row"><strong>${n}</strong>: ${d.count} продаж, ${formatMoney(d.sum)}, отчисления: ${formatMoney(d.comm)}</div>`;
+        return `<div class="brand-report-row" style="padding:10px 12px;background:var(--card-bg2);border-radius:var(--radius-small);margin-bottom:8px;font-size:13px;"><strong>${n}</strong>: ${d.count} продаж, ${formatMoney(d.sum)}, отчисления: ${formatMoney(d.comm)}</div>`;
     }).join('');
 
     const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
     document.getElementById('reportTableBody').innerHTML = sorted.map(s => {
         const b = appSettings.brands.find(x => x.id === s.brandId);
         return `<tr>
-            <td>${formatDate(s.date)}</td>
-            <td>${b ? b.name : '—'}</td>
-            <td>${s.art || '—'}</td>
-            <td>${s.name || '—'}</td>
-            <td>${formatMoney(s.sum)}</td>
-            <td>${s.percent}%</td>
-            <td>${formatMoney(s.commission)}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${formatDate(s.date)}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${b ? b.name : '—'}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${s.art || '—'}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${s.name || '—'}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${s.qty || 1}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${formatMoney(s.price)}</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${s.percent}%</td>
+            <td style="border:1px solid var(--card-border);padding:6px;">${formatMoney(s.commission)}</td>
         </tr>`;
     }).join('');
 
@@ -1376,7 +1020,7 @@ function deleteBrand(id) {
 
 // ============ БЭКАП ============
 function createBackup() {
-    return JSON.stringify({ version: '3.0', exportDate: new Date().toISOString(), appSettings, sales, appState }, null, 2);
+    return JSON.stringify({ version: '3.0', exportDate: new Date().toISOString(), appSettings, sales, appState, productDatabase }, null, 2);
 }
 function showBackup() {
     document.getElementById('backupText').value = createBackup();
@@ -1407,8 +1051,9 @@ function restoreFromFile(file) {
             if (!confirm('Восстановить? Текущие данные будут заменены.')) return;
             if (data.appSettings) appSettings = data.appSettings;
             if (data.sales) sales = data.sales;
+            if (data.productDatabase) productDatabase = data.productDatabase;
             if (data.appState) { appState = data.appState; localStorage.setItem('appState', JSON.stringify(appState)); }
-            saveSettings(); saveSales();
+            saveSettings(); saveSales(); saveProductDatabase();
             currentBrandId = appSettings.brands.length > 0 ? appSettings.brands[0].id : null;
             localStorage.setItem('currentBrandId', currentBrandId);
             renderBrandTabs(); renderMainScreen(); renderHistory(); renderBrandsList();
@@ -1430,7 +1075,7 @@ function goToPage(n) {
     document.getElementById('swipeContainer').scrollTo({ left: n * window.innerWidth, behavior: 'smooth' });
 }
 
-// ============ ВНУТРЕННИЕ ТАБЫ (страница 3) ============
+// ============ ВНУТРЕННИЕ ТАБЫ ============
 function switchInnerTab(name) {
     document.querySelectorAll('.inner-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     document.getElementById('tab-history').style.display = name === 'history' ? 'block' : 'none';
@@ -1450,16 +1095,13 @@ document.addEventListener('DOMContentLoaded', function() {
     renderBrandTabs();
     renderMainScreen();
 
-    // Dots
     document.querySelectorAll('#dots span').forEach(s => {
         s.onclick = () => goToPage(parseInt(s.dataset.page));
     });
     document.getElementById('swipeContainer').addEventListener('scroll', updateDots);
 
-    // Кнопка покупки Pro
     document.getElementById('btnBuyPro').onclick = showPremium;
 
-    // Сканер — запуск при переходе на страницу 2
     let scannerStarted = false;
     const swipeContainer = document.getElementById('swipeContainer');
     swipeContainer.addEventListener('scroll', () => {
@@ -1473,7 +1115,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Фото
     document.getElementById('btnTakePhoto').onclick = () => document.getElementById('photoInput').click();
     document.getElementById('photoInput').addEventListener('change', e => {
         const file = e.target.files[0];
@@ -1499,24 +1140,22 @@ document.addEventListener('DOMContentLoaded', function() {
         e.target.value = '';
     });
 
-    // Ручной ввод
     document.getElementById('btnManualScan').onclick = () => {
         const text = document.getElementById('manualInput').value;
         if (!text) { showToast('Введите текст', 'warn'); return; }
         handleScanResult(text);
     };
 
-    // Сохранение продажи
     document.getElementById('btnSaveSale').onclick = saveSale;
     document.getElementById('btnCancelSale').onclick = () => document.getElementById('modalAddSale').classList.remove('active');
-    document.getElementById('inputSum').addEventListener('input', calculateCommission);
+    document.getElementById('inputPrice').addEventListener('input', calculateCommission);
+    document.getElementById('inputQty').addEventListener('input', calculateCommission);
+    document.getElementById('inputPercent').addEventListener('input', calculateCommission);
 
-    // Внутренние табы
     document.querySelectorAll('.inner-tab').forEach(t => {
         t.onclick = () => switchInnerTab(t.dataset.tab);
     });
 
-    // Отчёт
     document.getElementById('btnGenerateReport').onclick = () => {
         const from = document.getElementById('reportDateFrom').value;
         const to = document.getElementById('reportDateTo').value;
@@ -1526,12 +1165,10 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     document.getElementById('btnPrintReport').onclick = () => window.print();
 
-    // Бренды
     document.getElementById('btnAddBrand').onclick = () => openBrandModal();
     document.getElementById('brandModalSave').onclick = saveBrand;
     document.getElementById('brandModalCancel').onclick = closeBrandModal;
 
-    // Бэкап
     document.getElementById('btnBackup').onclick = showBackup;
     document.getElementById('btnCloseBackup').onclick = closeBackup;
     document.getElementById('btnCopyBackup').onclick = copyBackup;
@@ -1543,15 +1180,14 @@ document.addEventListener('DOMContentLoaded', function() {
         e.target.value = '';
     });
 
-    // Активация
     document.getElementById('btnActivate').onclick = () => {
         const k = document.getElementById('activationKeyInput').value.trim();
+        const type = document.getElementById('activationKeyType').value;
         if (!k) { showToast('Введите ключ', 'warn'); return; }
-        activatePro(k);
+        activatePro(k, type);
     };
     document.getElementById('btnClosePremium').onclick = hidePremium;
 
-    // Закрытие модалок по клику на фон
     document.querySelectorAll('.modal-overlay').forEach(m => {
         m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
     });

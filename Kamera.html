@@ -358,7 +358,27 @@ function extractArticle(data) {
     return { article: article, price: price, slug: slug };
 }
 
-function handleQRData(data) {
+async function fetchNameByArticle(article) {
+    try {
+        var url = 'https://www.dns-shop.ru/product/' + article + '/';
+        var proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+        var res = await fetch(proxy);
+        if (!res.ok) return null;
+        var data = await res.json();
+        var finalUrl = data.status && data.status.url ? data.status.url : '';
+        if (!finalUrl) return null;
+        var m = finalUrl.match(/\/product\/[a-f0-9]+\/([^\/\?]+)/i);
+        if (m && m[1]) {
+            var name = decodeSlug(m[1]);
+            if (name && name.length > 3) return name;
+        }
+    } catch(e) {
+        console.warn('fetchNameByArticle error:', e);
+    }
+    return null;
+}
+
+async function handleQRData(data) {
     var r = extractArticle(data);
     if (!r.article) {
         showToast('Артикул не найден в QR', 'warn');
@@ -377,9 +397,16 @@ function handleQRData(data) {
         }
     }
     
-    document.getElementById('inputName').value = '';
-    showToast('Введи название товара', 'warn');
-    setTimeout(function() { document.getElementById('inputName').focus(); }, 300);
+    showToast('Ищу название...', 'warn');
+    var name = await fetchNameByArticle(r.article);
+    if (name) {
+        document.getElementById('inputName').value = name;
+        showToast('Название: ' + name.substring(0, 40), 'success');
+    } else {
+        document.getElementById('inputName').value = '';
+        showToast('Введи название товара', 'warn');
+        setTimeout(function() { document.getElementById('inputName').focus(); }, 300);
+    }
 }
 
 function addSale(){var date=document.getElementById('inputDate').value||today();if(date>today()){showToast('Дата не может быть в будущем','warn');return}var name=document.getElementById('inputName').value.trim();var qty=parseInt(document.getElementById('inputQty').value)||1;var price=parseFloat(document.getElementById('inputSum').value)||0;var percent=parseFloat(document.getElementById('inputPercent').value);if(isNaN(percent)||percent<=0){showToast('Укажи процент отчисления','warn');return}if(!name){showToast('Заполни поле «Товар»','warn');return}if(price<=0){showToast('Укажи цену товара','warn');return}if(qty<1){showToast('Количество не меньше 1','warn');return}var sum=price*qty;var commission=sum*percent/100;var brand=getCurrentBrand();sales.push({id:Date.now(),brandId:brand?brand.id:null,date:date,name:name,qty:qty,sum:sum,percent:percent,commission:commission,isAD:false});save();document.getElementById('inputName').value='';document.getElementById('inputSum').value='';document.getElementById('inputQty').value='1';applyBrandPercent();document.getElementById('searchProduct').value='';document.getElementById('inputArt').value='';document.getElementById('inputDate').value=today();updateDateDisplay('inputDate','inputDateDisplay');playDing();showSuccessCheckmark();vibrateSuccess();showToast('Продажа сохранена','success');render();scrollToScreen('home')}

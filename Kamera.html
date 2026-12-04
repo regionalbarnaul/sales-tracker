@@ -39,4 +39,424 @@ body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);pointe
 .btn-gold{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#000}
 .form-group{margin-bottom:12px}
 .form-group label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
-.form-group input{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);
+.form-group input{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:15px;outline:none;font-family:inherit}
+.form-group input:focus{border-color:var(--accent)}
+.search-row{display:flex;gap:8px;align-items:stretch}
+.search-row input{flex:1}
+.btn-cam{padding:0 20px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#0a0f0d;border:none;border-radius:var(--radius-small);cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:56px;animation:pulseGreen 2.2s ease-in-out infinite}
+@keyframes pulseGreen{0%,100%{box-shadow:0 4px 14px rgba(16,185,129,.35),0 0 0 0 rgba(16,185,129,.55)}50%{box-shadow:0 4px 14px rgba(16,185,129,.35),0 0 0 10px rgba(16,185,129,0)}}
+.btn-cam svg{display:block}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--card-border)}
+.history-item:last-child{border-bottom:none}
+.history-item .info{flex:1}
+.history-item .name{font-size:14px;font-weight:600}
+.history-item .meta{font-size:12px;color:var(--text-dim);margin-top:3px}
+.history-item .sum{font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap}
+.history-item.ad .sum{color:var(--red)}
+.badge-ad{display:inline-block;padding:2px 6px;background:var(--red);color:#fff;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px}
+.history-item .edit,.history-item .delete{margin-left:6px;background:none;border:none;cursor:pointer;padding:4px 8px;font-size:16px}
+.history-item .edit{color:var(--accent)}
+.history-item .delete{color:var(--red)}
+.empty{text-align:center;color:var(--text-dim);padding:24px 12px;font-size:13px}
+.date-display{padding:12px 14px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-size:15px;cursor:pointer}
+.date-display:active{background:rgba(255,255,255,.06)}
+#swipeContainer{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:100vh;width:100vw}
+#swipeContainer::-webkit-scrollbar{display:none}
+.swipe-screen{min-width:100vw;width:100vw;height:100vh;scroll-snap-align:start;overflow-y:auto;padding-bottom:60px}
+.modal-screen{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);overflow-y:auto;z-index:200;padding-bottom:40px}
+.modal-screen.active{display:block}
+#dots{position:fixed;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px 0;z-index:150;pointer-events:none}
+#dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .35s;pointer-events:auto;cursor:pointer}
+#dots span.active{background:var(--accent);width:24px;border-radius:4px}
+#liveQRModal{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:99998;display:none;flex-direction:column}
+#liveQRModal.show{display:flex}
+.qr-cam-wrap{position:relative;flex:1;overflow:hidden;background:#000}
+#liveVideo{width:100%;height:100%;object-fit:cover;display:block}
+.qr-overlay{position:absolute;inset:0;pointer-events:none}
+.qr-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68vw;height:68vw;max-width:300px;max-height:300px;border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)}
+.qr-corner{position:absolute;width:42px;height:42px;border:4px solid #10b981}
+.qr-corner.tl{top:-2px;left:-2px;border-right:none;border-bottom:none;border-top-left-radius:16px}
+.qr-corner.tr{top:-2px;right:-2px;border-left:none;border-bottom:none;border-top-right-radius:16px}
+.qr-corner.bl{bottom:-2px;left:-2px;border-right:none;border-top:none;border-bottom-left-radius:16px}
+.qr-corner.br{bottom:-2px;right:-2px;border-left:none;border-top:none;border-bottom-right-radius:16px}
+.qr-laser{position:absolute;left:10px;right:10px;top:0;height:2px;background:linear-gradient(90deg,transparent,#10b981,transparent);animation:qrLaser 2.2s ease-in-out infinite}
+@keyframes qrLaser{0%,100%{transform:translateY(14px)}50%{transform:translateY(calc(68vw - 28px))}}
+.qr-hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.qr-controls{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:center;gap:40px}
+.qr-ctl{width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.6);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qr-ctl.close{background:rgba(239,68,68,.7)}
+.toast{position:fixed;top:20px;left:14px;right:14px;padding:14px 16px;border-radius:14px;font-size:15px;font-weight:600;z-index:99999;opacity:0;transform:translateY(-20px);transition:all .3s;color:#0a0f0d}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:linear-gradient(135deg,#10b981,#059669)}
+.toast.warn{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+.toast.error{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+#successOverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:99997}
+#successOverlay.show{display:flex}
+.success-checkmark{width:120px;height:120px}
+.success-checkmark .check-circle{stroke:#10b981;stroke-width:3;fill:none;stroke-dasharray:314;stroke-dashoffset:314;animation:strokeCircle .5s ease-out forwards}
+.success-checkmark .check-mark{stroke:#10b981;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:strokeMark .35s .4s ease-out forwards}
+@keyframes strokeCircle{to{stroke-dashoffset:0}}
+@keyframes strokeMark{to{stroke-dashoffset:0}}
+.brand-switcher{display:flex;gap:8px;margin:0 14px 12px;overflow-x:auto;padding-bottom:8px}
+.brand-tab{padding:10px 16px;background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);color:var(--text-muted);font-size:14px;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.brand-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.brand-indicator{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px 16px;margin:0 14px 12px;text-align:center;font-weight:600;color:var(--accent);font-size:14px}
+.brand-card{background:var(--card-bg2);border:1px solid var(--card-border);border-radius:var(--radius-small);padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.brand-name{font-weight:600;font-size:16px}
+.brand-info{font-size:12px;color:var(--text-muted);margin-top:4px}
+.btn-edit,.btn-delete{background:var(--card-bg1);border:1px solid var(--card-border);border-radius:8px;padding:6px 10px;color:var(--text);cursor:pointer;margin-left:4px}
+.btn-delete{color:var(--red)}
+#premiumOverlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:2000;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;overflow-y:auto}
+#premiumOverlay.active{display:flex}
+.premium-card{background:var(--card-bg1);border:1px solid var(--accent);border-radius:var(--radius);padding:20px;width:100%;max-width:380px;margin-top:12px}
+.premium-price{font-size:32px;font-weight:800;color:var(--accent);margin:8px 0}
+.premium-price small{font-size:14px;color:var(--text-muted);font-weight:400}
+.qr-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;z-index:10;gap:20px;transition:opacity .4s}
+.qr-loading.hidden{opacity:0;pointer-events:none}
+.qr-spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:qrSpin .9s linear infinite}
+@keyframes qrSpin{to{transform:rotate(360deg)}}
+.qr-loading-text{color:#6b8a7d;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="swipeContainer">
+
+<div class="swipe-screen" id="screen-home">
+  <div class="header"><div><h1>Трекер продаж</h1><div class="date" id="currentDate"></div></div></div>
+  <div id="brandTabs" class="brand-switcher"></div>
+  <div id="brandLabel" class="brand-indicator">Добавьте бренд в настройках</div>
+  <div class="card">
+    <div class="card-head">📊 План на месяц</div>
+    <div class="big-number" id="monthPlan">0 ₽</div>
+    <div class="sub-text"><span id="monthPercent">0.0%</span> выполнено · осталось <span id="daysLeft">0</span> дн.</div>
+    <div class="progress-bg"><div class="progress-fill" id="monthProgress"></div><div class="progress-mark"></div></div>
+    <div class="sub-text" id="minThreshold">Минимум 80% — не выполнен</div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head">📈 Продано</div><div class="big-number" style="font-size:22px" id="todaySales">0 ₽</div><div class="sub-text" id="todayCount">0 продаж</div></div>
+    <div class="card"><div class="card-head">💰 Отчисления</div><div class="big-number blue" style="font-size:22px" id="todayCommission">0 ₽</div><div class="sub-text">сегодня</div></div>
+  </div>
+  <div class="card"><div class="card-head">↩️ Возвраты за месяц</div><div class="big-number red" style="font-size:22px" id="monthCommission_AD">−0 ₽</div><div class="sub-text" id="monthADCount">0 записей</div></div>
+  <div class="card"><div class="card-head">💵 Отчисления за месяц</div><div class="big-number" style="font-size:25px" id="monthCommission">0 ₽</div><div class="sub-text">Продажи минус возвраты</div></div>
+  <div class="card"><div class="card-head">🎯 Осталось до плана</div><div class="big-number gold" style="font-size:22px" id="remaining">0 ₽</div><div class="sub-text"><span id="remainingPercent">100.0%</span> от плана</div><div class="sub-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">В день нужно: <span class="accent" id="dailyNeeded">0 ₽</span></div></div>
+  <div class="card"><div class="card-head">📊 Прогноз плана</div><div class="big-number" style="font-size:22px;color:#fbbf24" id="forecastPercent">0%</div><div class="sub-text" id="forecastText">при текущем темпе</div></div>
+  <button class="btn btn-gold" id="btnBuyPro" style="margin-top:20px">👑 Купить Pro — от 99 ₽/мес</button>
+  <div id="premiumStatus" style="text-align:center;font-size:12px;color:var(--text-muted);margin:0 14px 20px"></div>
+</div>
+
+<div class="swipe-screen" id="screen-add">
+  <div class="header"><h1>Новая продажа</h1></div>
+  <div class="card">
+    <div class="form-group"><label>Сканер QR</label>
+      <div class="search-row">
+        <input type="text" id="searchProduct" placeholder="Начни вводить...">
+        <button class="btn-cam" id="btnScanQR" type="button"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#0a0f0d" stroke-width="2"><rect x="9" y="4" width="14" height="24" rx="2"/><rect x="13" y="10" width="6" height="6"/><rect x="11" y="19" width="3" height="3"/><rect x="18" y="19" width="3" height="3"/><line x1="11" y1="24" x2="21" y2="24"/></svg></button>
+      </div>
+    </div>
+    <div class="form-group"><label>Артикул</label><input type="text" id="inputArt" placeholder="Сканируй QR или введи вручную"></div>
+    <div class="form-group"><label>Дата</label><input type="date" id="inputDate" max="" style="display:none"><div class="date-display" id="inputDateDisplay">Сегодня</div></div>
+    <div class="form-group"><label>Товар (модель)</label><input type="text" id="inputName" placeholder="Название товара"></div>
+    <div class="form-group"><label>Количество</label><input type="number" id="inputQty" value="1" min="1"></div>
+    <div class="form-group"><label>Цена за штуку (₽)</label><input type="number" id="inputSum" placeholder="0" min="0"></div>
+    <div class="form-group"><label>Процент отчисления (%)</label><input type="number" id="inputPercent" value="" placeholder="Введи %" min="0" max="100" step="0.1"></div>
+    <button class="btn" id="btnAdd">💾 Сохранить</button>
+  </div>
+</div>
+
+<div class="swipe-screen" id="screen-menu">
+  <div class="header"><h1>📋 Меню</h1></div>
+  <div class="card">
+    <div class="card-head">📅 История продаж</div>
+    <div class="form-group" style="margin-bottom:0"><label>Выбрать дату</label><input type="date" id="historyDatePicker" max="" style="display:none"><div class="date-display" id="historyDateDisplay">Сегодня</div></div>
+  </div>
+  <div class="card"><div id="historyList"><div class="empty">Нет продаж за этот день</div></div></div>
+  <div class="card"><div class="card-head">📊 Итог за день</div><div class="sub-text">Сумма: <span class="accent" id="histTotal">0 ₽</span></div><div class="sub-text">Отчисления: <span class="accent" id="histCommission">0 ₽</span></div></div>
+  <div class="card">
+    <div class="card-head">↩️ Возврат</div>
+    <div class="form-group"><label>Товар</label><input type="text" id="adName" placeholder="Название товара"></div>
+    <div class="form-group"><label>Количество</label><input type="number" id="adQty" value="1" min="1"></div>
+    <div class="form-group"><label>Сумма возврата за штуку (₽)</label><input type="number" id="adSum" placeholder="0" min="0"></div>
+    <div class="form-group"><label>Дата</label><input type="date" id="adDate" max="" style="display:none"><div class="date-display" id="adDateDisplay">Сегодня</div></div>
+    <button class="btn danger" id="btnAddAD">Сохранить возврат</button>
+    <div class="sub-text" style="margin-top:12px">Возвраты за месяц: <span class="accent" id="adMonthSum">0 ₽</span> · <span id="adMonthCount">0</span> записей</div>
+  </div>
+  <div class="card">
+    <div class="card-head">🏷 Мои бренды</div>
+    <div id="brandsList"></div>
+    <button class="btn secondary" id="btnAddBrand">+ Добавить бренд</button>
+  </div>
+  <div class="card">
+    <div class="card-head">📊 План на месяц</div>
+    <div class="form-group"><label>План (₽)</label><input type="number" id="inputPlan" placeholder="0" min="0"></div>
+    <button class="btn" id="btnPlan" style="margin:0">Сохранить план</button>
+  </div>
+  <div class="card">
+    <div class="card-head">ℹ️ О приложении</div>
+    <div class="sub-text">Версия: 5.0 · Мультибрендовый трекер</div>
+    <div class="sub-text">Разработчик: Максим</div>
+    <div class="sub-text">Почта: regionalbarnaul@yandex.ru</div>
+  </div>
+</div>
+
+</div>
+
+<div id="dots"><span data-screen="home" class="active"></span><span data-screen="add"></span><span data-screen="menu"></span></div>
+
+<div id="screen-edit" class="modal-screen">
+  <div class="header"><h1>Редактировать</h1></div>
+  <div class="card">
+    <div class="form-group"><label>Дата</label><input type="date" id="editDate" max="" style="display:none"><div class="date-display" id="editDateDisplay">Сегодня</div></div>
+    <div class="form-group"><label>Товар</label><input type="text" id="editName"></div>
+    <div class="form-group"><label>Количество</label><input type="number" id="editQty" min="1"></div>
+    <div class="form-group"><label>Цена за штуку (₽)</label><input type="number" id="editSum" min="0"></div>
+    <div class="form-group"><label>Процент (%)</label><input type="number" id="editPercent" min="0" max="100" step="0.1"></div>
+    <button class="btn" id="btnUpdate">Обновить</button>
+    <button class="btn secondary" id="btnEditCancel">Отмена</button>
+  </div>
+</div>
+
+<div id="screen-brand" class="modal-screen">
+  <div class="header"><h1 id="brandModalTitle">Новый бренд</h1></div>
+  <div class="card">
+    <div class="form-group"><label>Название бренда</label><input type="text" id="brandModalName" placeholder="Например: Haier, Candy, Samsung"></div>
+    <div class="form-group"><label>Процент отчисления по умолчанию (%)</label><input type="number" id="brandModalPercent" placeholder="3" min="0" max="100" step="0.1"></div>
+    <div class="form-group"><label>План на месяц (₽)</label><input type="number" id="brandModalGoal" placeholder="500000" min="0"></div>
+    <button class="btn" id="brandModalSave">Сохранить</button>
+    <button class="btn secondary" id="brandModalCancel">Отмена</button>
+  </div>
+</div>
+
+<div id="liveQRModal">
+  <div class="qr-cam-wrap">
+    <video id="liveVideo" playsinline autoplay muted></video>
+    <div class="qr-overlay"><div class="qr-frame"><div class="qr-corner tl"></div><div class="qr-corner tr"></div><div class="qr-corner bl"></div><div class="qr-corner br"></div><div class="qr-laser"></div></div><div class="qr-hint">Наведите на QR-код</div></div>
+    <div class="qr-controls"><button id="liveTorchBtn" class="qr-ctl">🔦</button><button id="liveCloseBtn" class="qr-ctl close">✕</button></div>
+  </div>
+</div>
+
+<div id="successOverlay"><svg class="success-checkmark" viewBox="0 0 120 120"><circle class="check-circle" cx="60" cy="60" r="50"/><path class="check-mark" d="M35 62 L55 82 L88 42"/></svg></div>
+
+<div id="premiumOverlay">
+  <div style="font-size:64px;margin-bottom:16px">👑</div>
+  <h2 style="margin-bottom:8px;font-size:28px;font-weight:800">Разблокируйте Pro</h2>
+  <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px;line-height:1.5;max-width:320px">Неограниченный доступ, мультибрендовость и сканирование без ограничений.</p>
+  <div class="premium-card"><div style="font-size:13px;color:var(--text-muted)">Подписка</div><div class="premium-price">99 ₽ <small>/ месяц</small></div><a href="mailto:Regionalbarnaul@yandex.ru?subject=Подписка%20Трекер%20(99%20руб%2Fмес)" class="btn" style="text-decoration:none;display:block;text-align:center;margin:12px 0 0">✉️ Оформить подписку</a></div>
+  <div class="premium-card" style="border-color:var(--gold)"><div style="font-size:13px;color:var(--gold)">Годовой ключ</div><div class="premium-price" style="color:var(--gold)">490 ₽ <small>/ год</small></div><a href="mailto:Regionalbarnaul@yandex.ru?subject=Покупка%20ключа%20Трекер%20(490%20руб)" class="btn btn-gold" style="text-decoration:none;display:block;text-align:center;margin:12px 0 0">✉️ Купить ключ на год</a></div>
+  <div class="premium-card"><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Уже есть ключ?</div><input type="text" id="activationKeyInput" placeholder="PRO-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;text-align:center;font-size:15px;letter-spacing:1px;width:100%;padding:12px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-family:inherit;margin-bottom:8px"><select id="activationKeyType" style="width:100%;padding:12px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-small);color:var(--text);font-family:inherit;margin-bottom:8px"><option value="year">Годовой ключ (490₽)</option><option value="month">Месячная подписка (99₽)</option></select><button class="btn secondary" id="btnActivate">Активировать</button></div>
+  <button class="btn secondary" id="btnClosePremium" style="margin-top:16px;max-width:380px;width:100%">Продолжить в тестовом режиме</button>
+</div>
+
+<script>
+var sales=[],plans={};
+var brands=JSON.parse(localStorage.getItem('brands')||'[]');
+var currentBrandId=localStorage.getItem('currentBrandId')||null;
+var appState=JSON.parse(localStorage.getItem('appState')||'{}');
+if(!appState.firstLaunchDate){appState.firstLaunchDate=Date.now();appState.isPremium=false;localStorage.setItem('appState',JSON.stringify(appState))}
+if(brands.length===0){brands.push({id:'brand_'+Date.now(),name:'Основной',percent:'',monthlyGoal:500000});currentBrandId=brands[0].id;saveBrands();localStorage.setItem('currentBrandId',currentBrandId)}
+try{sales=JSON.parse(localStorage.getItem('sales')||'[]');plans=JSON.parse(localStorage.getItem('plans')||'{}')}catch(e){sales=[];plans={}}
+var TRIAL_DAYS=3;var KEY_SECRET="SALES_TRACKER_2024_SECRET";
+function save(){try{localStorage.setItem('sales',JSON.stringify(sales));localStorage.setItem('plans',JSON.stringify(plans))}catch(e){}}
+function saveBrands(){localStorage.setItem('brands',JSON.stringify(brands))}
+function fmt(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'}
+function pad(n){return n<10?'0'+n:''+n}
+function dateStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function monthStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function today(){return dateStr(new Date())}
+function currentMonth(){return monthStr(new Date())}
+function daysInMonth(d){return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
+function daysLeft(){var d=new Date();return Math.max(1,daysInMonth(d)-d.getDate())}
+function dayOfMonth(){return new Date().getDate()}
+function normalizeName(n){return(n||'').toLowerCase().replace(/\s+/g,' ').trim()}
+function prevMonth(d){var x=new Date(d);x.setMonth(x.getMonth()-1);return x}
+
+function getCurrentBrand(){if(!currentBrandId){if(brands.length>0){currentBrandId=brands[0].id;localStorage.setItem('currentBrandId',currentBrandId)}else return null}return brands.find(function(b){return b.id===currentBrandId})||brands[0]}
+function switchBrand(id){currentBrandId=id;localStorage.setItem('currentBrandId',id);renderBrandTabs();applyBrandPercent();render()}
+function applyBrandPercent(){var brand=getCurrentBrand();if(brand&&brand.percent!==''&&brand.percent!==undefined){document.getElementById('inputPercent').value=brand.percent}}
+function renderBrandTabs(){var c=document.getElementById('brandTabs');if(!c)return;if(brands.length===0){c.innerHTML='<div style="color:var(--text-muted);font-size:13px">Добавьте бренд в настройках</div>';return}c.innerHTML=brands.map(function(b){return '<button class="brand-tab '+(b.id===currentBrandId?'active':'')+'" onclick="switchBrand(\''+b.id+'\')">'+b.name+'</button>'}).join('')}
+
+function showPremium(){document.getElementById('premiumOverlay').classList.add('active')}
+function hidePremium(){document.getElementById('premiumOverlay').classList.remove('active')}
+function generateChecksum(data){var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';var hash=0;var str=data+KEY_SECRET;for(var i=0;i<str.length;i++){hash=((hash<<5)-hash)+str.charCodeAt(i);hash=hash&0xFFFFFFFF}var checksum='';var absHash=Math.abs(hash);for(var i=0;i<4;i++)checksum+=chars.charAt((absHash>>(i*5))&31);return checksum}
+function validateKey(key){if(!key||typeof key!=='string')return false;var clean=key.trim().toUpperCase();var pattern=/^PRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;if(!pattern.test(clean))return false;var parts=clean.split('-');return parts[4]===generateChecksum(parts.slice(1,4).join('-'))}
+function activatePro(key,type){type=type||'year';var clean=key.trim().toUpperCase();if(!validateKey(clean)){showToast('Неверный ключ','error');return}appState.isPremium=true;appState.activatedAt=Date.now();appState.activationKey=clean;appState.subscriptionType=type;appState.subscriptionStart=Date.now();localStorage.setItem('appState',JSON.stringify(appState));hidePremium();updatePremiumStatus();showToast('Pro активирован!','success');render()}
+function updatePremiumStatus(){var el=document.getElementById('premiumStatus');if(!el)return;var html='';if(appState.isPremium){var start=appState.subscriptionStart||appState.activatedAt;var type=appState.subscriptionType||'year';var now=Date.now();var durationMs=type==='month'?30*24*60*60*1000:365*24*60*60*1000;var daysLeft=Math.ceil((durationMs-(now-start))/(1000*60*60*24));if(daysLeft>30)html='<span style="color:var(--accent)">✅ Pro активен</span><br>Осталось: ~'+Math.floor(daysLeft/30)+' мес.';else html='<span style="color:var(--accent)">✅ Pro активен</span><br>Осталось: '+daysLeft+' дн.'}else{var daysLeft=Math.ceil(TRIAL_DAYS-((Date.now()-appState.firstLaunchDate)/(1000*60*60*24)));if(daysLeft>0)html='⏳ Тест: осталось <strong style="color:var(--accent)">'+daysLeft+' дн.</strong>';else html='<span style="color:var(--red)">❌ Тест завершён</span>'}el.innerHTML=html}
+
+function calcAdCut(mSales,mAD){var salesByProduct={};mSales.forEach(function(s){var key=normalizeName(s.name);if(!salesByProduct[key])salesByProduct[key]={sum:0,commission:0};salesByProduct[key].sum+=s.sum;salesByProduct[key].commission+=s.commission});var adCut=0;mAD.forEach(function(ad){var key=normalizeName(ad.name);var sale=salesByProduct[key];if(sale&&sale.sum>0){var adSum=Math.abs(ad.sum);var covered=Math.min(adSum,sale.sum);var pct=sale.commission/sale.sum;adCut+=covered*pct;sale.sum-=covered;sale.commission-=covered*pct}});return adCut}
+
+function showToast(message,type){type=type||'success';var old=document.getElementById('appToast');if(old)old.remove();var t=document.createElement('div');t.id='appToast';t.className='toast '+type;var icons={success:'✅',warn:'⚠️',error:'❌'};t.innerHTML='<span class="icon">'+(icons[type]||'')+'</span><span>'+message+'</span>';document.body.appendChild(t);setTimeout(function(){t.classList.add('show')},10);setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove()},300)},2400)}
+function playBeep(){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var osc=ctx.createOscillator();var gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type='sine';osc.frequency.value=1800;gain.gain.setValueAtTime(0.001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.3,ctx.currentTime+0.01);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.15);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+0.16);setTimeout(function(){ctx.close()},300)}catch(e){}}
+function playDing(){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();[880,1320].forEach(function(freq,idx){var osc=ctx.createOscillator();var gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type='sine';osc.frequency.value=freq;var start=ctx.currentTime+idx*0.08;gain.gain.setValueAtTime(0.001,start);gain.gain.exponentialRampToValueAtTime(0.25,start+0.02);gain.gain.exponentialRampToValueAtTime(0.001,start+0.35);osc.start(start);osc.stop(start+0.4)});setTimeout(function(){ctx.close()},800)}catch(e){}}
+function vibrateLight(){if(navigator.vibrate)navigator.vibrate(30)}
+function vibrateSuccess(){if(navigator.vibrate)navigator.vibrate([40,30,40])}
+function showSuccessCheckmark(){var el=document.getElementById('successOverlay');if(!el)return;el.classList.add('show');var circle=el.querySelector('.check-circle');var mark=el.querySelector('.check-mark');if(circle&&mark){circle.style.animation='none';mark.style.animation='none';void circle.offsetWidth;void mark.offsetWidth;circle.style.animation='';mark.style.animation=''}setTimeout(function(){el.classList.remove('show')},1000)}
+
+function updateDateDisplay(inputId,displayId){var input=document.getElementById(inputId);var display=document.getElementById(displayId);if(!input||!display)return;var val=input.value;if(!val){display.textContent='Выбрать дату';return}if(val===today()){display.textContent='Сегодня';return}if(val===dateStr(new Date(Date.now()-86400000))){display.textContent='Вчера';return}var p=val.split('-');display.textContent=p[2]+'.'+p[1]+'.'+p[0]}
+function getPlan(month){return plans[month]||0}
+
+var translitMap = {
+    'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'e': 'е', 'yo': 'ё',
+    'zh': 'ж', 'z': 'з', 'i': 'и', 'j': 'й', 'k': 'к', 'l': 'л', 'm': 'м',
+    'n': 'н', 'o': 'о', 'p': 'п', 'r': 'р', 's': 'с', 't': 'т', 'u': 'у',
+    'f': 'ф', 'h': 'х', 'c': 'ц', 'ch': 'ч', 'sh': 'ш', 'sch': 'щ',
+    '': 'ъ', 'y': 'ы', '': 'ь', 'ye': 'э', 'yu': 'ю', 'ya': 'я',
+    'aa': 'а', 'oo': 'о', 'ee': 'е', 'ii': 'и', 'uu': 'у'
+};
+
+function decodeSlug(slug) {
+    if (!slug) return '';
+    var parts = slug.split(/[-_]/);
+    var result = [];
+    for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        if (/^[A-Z0-9]+$/i.test(part) && part.length < 15) {
+            result.push(part);
+            continue;
+        }
+        var decoded = '';
+        var j = 0;
+        while (j < part.length) {
+            var matched = false;
+            for (var len = 3; len >= 1; len--) {
+                var substr = part.substr(j, len).toLowerCase();
+                if (translitMap[substr] !== undefined) {
+                    decoded += translitMap[substr];
+                    j += len;
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) { decoded += part[j]; j++; }
+        }
+        if (decoded.length > 0) decoded = decoded.charAt(0).toUpperCase() + decoded.slice(1);
+        result.push(decoded);
+    }
+    return result.join(' ');
+}
+
+function extractArticle(data) {
+    var article = null, price = null, slug = null;
+    var m = data.match(/dns-shop\.ru\/product\/([a-f0-9]+)\/([^\/\?]+)/i);
+    if (m) {
+        article = m[1];
+        slug = m[2];
+    }
+    else {
+        m = data.match(/\/catalog\/i(\d+)\/(?:&(\d+))?/);
+        if (m) {
+            article = m[1];
+            if (m[2]) price = parseInt(m[2]);
+        }
+        else if (/^\d{6,8}$/.test(data)) {
+            article = data;
+        }
+        else {
+            var m2 = data.match(/(\d{6,8})/);
+            if (m2) article = m2[1];
+        }
+    }
+    return { article: article, price: price, slug: slug };
+}
+
+function handleQRData(data) {
+    var r = extractArticle(data);
+    if (!r.article) {
+        showToast('Артикул не найден в QR', 'warn');
+        return;
+    }
+    document.getElementById('inputArt').value = r.article;
+    if (r.price && r.price > 0) document.getElementById('inputSum').value = r.price;
+    applyBrandPercent();
+    
+    if (r.slug) {
+        var name = decodeSlug(r.slug);
+        if (name && name.length > 3) {
+            document.getElementById('inputName').value = name;
+            showToast('Название: ' + name.substring(0, 40), 'success');
+            return;
+        }
+    }
+    
+    document.getElementById('inputName').value = '';
+    showToast('Введи название товара', 'warn');
+    setTimeout(function() { document.getElementById('inputName').focus(); }, 300);
+}
+
+function addSale(){var date=document.getElementById('inputDate').value||today();if(date>today()){showToast('Дата не может быть в будущем','warn');return}var name=document.getElementById('inputName').value.trim();var qty=parseInt(document.getElementById('inputQty').value)||1;var price=parseFloat(document.getElementById('inputSum').value)||0;var percent=parseFloat(document.getElementById('inputPercent').value);if(isNaN(percent)||percent<=0){showToast('Укажи процент отчисления','warn');return}if(!name){showToast('Заполни поле «Товар»','warn');return}if(price<=0){showToast('Укажи цену товара','warn');return}if(qty<1){showToast('Количество не меньше 1','warn');return}var sum=price*qty;var commission=sum*percent/100;var brand=getCurrentBrand();sales.push({id:Date.now(),brandId:brand?brand.id:null,date:date,name:name,qty:qty,sum:sum,percent:percent,commission:commission,isAD:false});save();document.getElementById('inputName').value='';document.getElementById('inputSum').value='';document.getElementById('inputQty').value='1';applyBrandPercent();document.getElementById('searchProduct').value='';document.getElementById('inputArt').value='';document.getElementById('inputDate').value=today();updateDateDisplay('inputDate','inputDateDisplay');playDing();showSuccessCheckmark();vibrateSuccess();showToast('Продажа сохранена','success');render();scrollToScreen('home')}
+
+function addAD(){var date=document.getElementById('adDate').value||today();if(date>today()){showToast('Дата не может быть в будущем','warn');return}var name=document.getElementById('adName').value.trim();var qty=parseInt(document.getElementById('adQty').value)||1;var price=parseFloat(document.getElementById('adSum').value)||0;if(!name){showToast('Заполни поле «Товар»','warn');return}if(price<=0){showToast('Укажи сумму возврата','warn');return}if(qty<1){showToast('Количество не меньше 1','warn');return}var sum=price*qty;var brand=getCurrentBrand();sales.push({id:Date.now(),brandId:brand?brand.id:null,date:date,name:name,qty:qty,sum:-sum,percent:0,commission:0,isAD:true});save();document.getElementById('adName').value='';document.getElementById('adSum').value='';document.getElementById('adQty').value='1';document.getElementById('adDate').value=today();updateDateDisplay('adDate','adDateDisplay');vibrateLight();showToast('Возврат сохранён','success');render()}
+
+function openEdit(id){var s=sales.find(function(x){return x.id===id});if(!s)return;editingId=id;document.getElementById('editDate').value=s.date;document.getElementById('editName').value=s.name;document.getElementById('editQty').value=s.qty;document.getElementById('editSum').value=Math.abs(s.sum)/s.qty;document.getElementById('editPercent').value=s.percent;updateDateDisplay('editDate','editDateDisplay');document.getElementById('screen-edit').classList.add('active')}
+function closeEdit(){document.getElementById('screen-edit').classList.remove('active');editingId=null}
+function updateSale(){var s=sales.find(function(x){return x.id===editingId});if(!s)return;var date=document.getElementById('editDate').value||today();if(date>today()){showToast('Дата не может быть в будущем','warn');return}var name=document.getElementById('editName').value.trim();var qty=parseInt(document.getElementById('editQty').value)||1;var price=parseFloat(document.getElementById('editSum').value)||0;var percent=parseFloat(document.getElementById('editPercent').value);if(isNaN(percent)||percent<=0){showToast('Укажи процент','warn');return}if(!name||price<=0){showToast('Заполни «Товар» и «Цену»','warn');return}var sum=price*qty;if(s.isAD){sum=-sum}s.date=date;s.name=name;s.qty=qty;s.sum=sum;s.percent=percent;s.commission=s.isAD?0:sum*percent/100;save();closeEdit();render()}
+function deleteSale(id){sales=sales.filter(function(x){return x.id!==id});save();render()}
+
+function setProgressClass(el,pct){if(!el)return;el.className='progress-fill';if(pct>=100)el.classList.add('gold');else if(pct>=90)el.classList.add('ok');else if(pct>=80)el.classList.add('orange')}
+
+function render(){var brand=getCurrentBrand();var label=document.getElementById('brandLabel');if(brand){label.textContent=brand.name+(brand.percent?' · '+brand.percent+'%':'');label.style.display='block'}else{label.textContent='Добавьте бренд в настройках'}var t=today(),m=currentMonth();var brandId=brand?brand.id:null;var tSales=sales.filter(function(s){return s.date===t&&!s.isAD&&s.brandId===brandId});var tAD=sales.filter(function(s){return s.date===t&&s.isAD&&s.brandId===brandId});var mSalesAll=sales.filter(function(s){return s.date.indexOf(m)===0&&s.brandId===brandId});var mSales=mSalesAll.filter(function(s){return!s.isAD});var mAD=mSalesAll.filter(function(s){return s.isAD});var tSum=0,tComm=0,mSum=0,mComm=0,mADSum=0;tSales.forEach(function(s){tSum+=s.sum;tComm+=s.commission});mSales.forEach(function(s){mSum+=s.sum;mComm+=s.commission});mAD.forEach(function(s){mADSum+=Math.abs(s.sum)});var tAdCut=calcAdCut(tSales,tAD);var mAdCut=calcAdCut(mSales,mAD);var netTComm=Math.max(0,tComm-tAdCut);var netMComm=Math.max(0,mComm-mAdCut);var netTurnover=mSum-mADSum;var mPlan=getPlan(m);var pct=mPlan>0?(netTurnover/mPlan*100):0;var rem=Math.max(0,mPlan-netTurnover);var remPct=mPlan>0?(rem/mPlan*100):100;var dl=daysLeft();var bar=document.getElementById('monthProgress');if(bar){bar.style.width=Math.min(100,pct)+'%';setProgressClass(bar,pct)}var minEl=document.getElementById('minThreshold');if(minEl){if(pct>=100)minEl.innerHTML='✅ <span class="accent">100% — план выполнен</span>';else if(pct>=80)minEl.innerHTML='🟢 <span class="accent">Минимум 80% — выполнен</span>';else minEl.innerHTML='🔴 Минимум 80% — не выполнен ('+pct.toFixed(0)+'%)'}document.getElementById('monthPlan').textContent=fmt(mPlan);document.getElementById('todaySales').textContent=fmt(tSum);document.getElementById('todayCommission').textContent=fmt(netTComm);document.getElementById('monthCommission').textContent=fmt(netMComm);document.getElementById('remaining').textContent=fmt(rem);document.getElementById('monthPercent').textContent=pct.toFixed(1)+'%';document.getElementById('daysLeft').textContent=dl;document.getElementById('todayCount').textContent=tSales.length+' продаж';document.getElementById('remainingPercent').textContent=remPct.toFixed(1)+'%';document.getElementById('dailyNeeded').textContent=fmt(dl>0?rem/dl:0);var adEl=document.getElementById('monthCommission_AD');if(adEl)adEl.textContent='−'+fmt(mADSum);var adCntEl=document.getElementById('monthADCount');if(adCntEl)adCntEl.textContent=mAD.length+' записей';var totalDays=daysInMonth(new Date());var forecast=dayOfMonth()>0?(netTurnover/dayOfMonth()*totalDays):0;var forecastPct=mPlan>0?(forecast/mPlan*100):0;var fpEl=document.getElementById('forecastPercent');if(fpEl){fpEl.textContent=forecastPct.toFixed(0)+'%';fpEl.style.color=forecastPct>=100?'var(--accent)':(forecastPct>=80?'var(--gold)':'var(--red)')}var ftEl=document.getElementById('forecastText');if(ftEl){if(forecastPct>=100)ftEl.textContent='при текущем темпе — выполнишь план';else if(forecastPct>=80)ftEl.textContent='при текущем темпе — минимум будет';else ftEl.textContent='при текущем темпе — не дотянешь'}document.getElementById('inputPlan').value=mPlan||'';var hDate=dateStr(historyDate);var hSales=sales.filter(function(s){return s.date===hDate&&s.brandId===brandId});document.getElementById('historyDatePicker').value=hDate;document.getElementById('historyDatePicker').max=today();updateDateDisplay('historyDatePicker','historyDateDisplay');var list=document.getElementById('historyList');if(hSales.length===0)list.innerHTML='<div class="empty">Нет записей за этот день</div>';else{var html='';hSales.forEach(function(s){var cls=s.isAD?'history-item ad':'history-item';var badge=s.isAD?'<span class="badge-ad">АД</span>':'';var metaTxt=s.isAD?('Возврат'):(s.percent+'% = '+fmt(s.commission));html+='<div class="'+cls+'"><div class="info"><div class="name">'+s.name+' × '+s.qty+badge+'</div><div class="meta">'+metaTxt+'</div></div><div class="sum">'+fmt(s.sum)+'</div><button class="edit" data-edit="'+s.id+'">✎</button><button class="delete" data-del="'+s.id+'">✕</button></div>'});list.innerHTML=html;list.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openEdit(parseInt(this.getAttribute('data-edit')))}});list.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){deleteSale(parseInt(this.getAttribute('data-del')))}})}var hS=0,hC=0;hSales.forEach(function(s){hS+=s.sum;hC+=s.commission});document.getElementById('histTotal').textContent=fmt(hS);document.getElementById('histCommission').textContent=fmt(hC);document.getElementById('adMonthSum').textContent='−'+fmt(mADSum);document.getElementById('adMonthCount').textContent=mAD.length+' записей';updatePremiumStatus()}
+
+function scrollToScreen(name){var container=document.getElementById('swipeContainer');var idx=screenOrder.indexOf(name);if(idx===-1)return;container.scrollTo({left:idx*window.innerWidth,behavior:'smooth'})}
+function updateDots(){var container=document.getElementById('swipeContainer');var idx=Math.round(container.scrollLeft/window.innerWidth);if(idx<0)idx=0;if(idx>=screenOrder.length)idx=screenOrder.length-1;document.querySelectorAll('#dots span').forEach(function(s,i){s.classList.toggle('active',i===idx)})}
+var scrollTimeout=null;
+document.getElementById('swipeContainer').addEventListener('scroll',function(){if(scrollTimeout)clearTimeout(scrollTimeout);scrollTimeout=setTimeout(updateDots,100)});
+document.querySelectorAll('#dots span').forEach(function(dot){dot.addEventListener('click',function(){scrollToScreen(this.getAttribute('data-screen'))})});
+
+var liveStream=null,liveScanning=false,torchOn=false;
+document.getElementById('btnScanQR').onclick=function(){startLiveScanner()};
+function startLiveScanner(){var modal=document.getElementById('liveQRModal');var video=document.getElementById('liveVideo');modal.classList.add('show');var spinner=document.createElement('div');spinner.className='qr-loading';spinner.id='qrLoading';spinner.innerHTML='<div class="qr-spinner"></div><div class="qr-loading-text">Включаю камеру...</div>';document.querySelector('.qr-cam-wrap').appendChild(spinner);navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(stream){liveStream=stream;var track=stream.getVideoTracks()[0];if(track&&track.applyConstraints)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){});video.srcObject=stream;video.play();liveScanning=true;setTimeout(function(){var sp=document.getElementById('qrLoading');if(sp){sp.classList.add('hidden');setTimeout(function(){sp.remove()},400)}},300);liveTick()}).catch(function(e){var sp=document.getElementById('qrLoading');if(sp){sp.querySelector('.qr-loading-text').textContent='❌ '+e.name;sp.querySelector('.qr-spinner').style.display='none'}})}
+function stopLiveScanner(){liveScanning=false;torchOn=false;var sp=document.getElementById('qrLoading');if(sp)sp.remove();if(liveStream){liveStream.getTracks().forEach(function(t){t.stop()});liveStream=null}var modal=document.getElementById('liveQRModal');if(modal)modal.classList.remove('show');var tb=document.getElementById('liveTorchBtn');if(tb){tb.classList.remove('active');tb.textContent='🔦'}}
+document.getElementById('liveCloseBtn').onclick=stopLiveScanner;
+document.getElementById('liveTorchBtn').onclick=function(){if(!liveStream)return;var track=liveStream.getVideoTracks()[0];if(!track)return;torchOn=!torchOn;var btn=this;track.applyConstraints({advanced:[{torch:torchOn}]}).then(function(){btn.classList.toggle('active',torchOn)}).catch(function(){showToast('Фонарик недоступен','warn')})};
+function liveTick(){if(!liveScanning||!liveStream)return;var video=document.getElementById('liveVideo');if(!video||video.readyState!==video.HAVE_ENOUGH_DATA){requestAnimationFrame(liveTick);return}var vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh){requestAnimationFrame(liveTick);return}var frameSize=Math.min(vw,vh)*0.68;var sx=(vw-frameSize)/2,sy=(vh-frameSize)/2;var canvas=document.createElement('canvas');canvas.width=frameSize;canvas.height=frameSize;var ctx=canvas.getContext('2d');ctx.drawImage(video,sx,sy,frameSize,frameSize,0,0,frameSize,frameSize);var img=ctx.getImageData(0,0,frameSize,frameSize);var code=jsQR(img.data,img.width,img.height);if(code&&code.data){if(navigator.vibrate)navigator.vibrate(80);playBeep();var data=code.data;setTimeout(function(){stopLiveScanner();handleQRData(data)},300);return}requestAnimationFrame(liveTick)}
+
+document.getElementById('inputDateDisplay').onclick=function(){var inp=document.getElementById('inputDate');if(inp.showPicker)inp.showPicker();else inp.click()};
+document.getElementById('editDateDisplay').onclick=function(){var inp=document.getElementById('editDate');if(inp.showPicker)inp.showPicker();else inp.click()};
+document.getElementById('inputDate').addEventListener('change',function(){updateDateDisplay('inputDate','inputDateDisplay')});
+document.getElementById('editDate').addEventListener('change',function(){updateDateDisplay('editDate','editDateDisplay')});
+document.getElementById('historyDateDisplay').onclick=function(){var inp=document.getElementById('historyDatePicker');if(inp.showPicker)inp.showPicker();else inp.click()};
+document.getElementById('historyDatePicker').addEventListener('change',function(){var val=this.value;if(!val)return;var p=val.split('-');historyDate=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));render()});
+document.getElementById('adDateDisplay').onclick=function(){var inp=document.getElementById('adDate');if(inp.showPicker)inp.showPicker();else inp.click()};
+document.getElementById('adDate').addEventListener('change',function(){updateDateDisplay('adDate','adDateDisplay')});
+
+var editingBrandId=null;
+function renderBrandsList(){var c=document.getElementById('brandsList');if(brands.length===0){c.innerHTML='<div style="color:var(--text-muted);font-size:13px">Нет брендов</div>';return}c.innerHTML=brands.map(function(b){return '<div class="brand-card"><div><div class="brand-name">'+b.name+'</div><div class="brand-info">'+(b.percent?b.percent+'% · ':'')+'План: '+fmt(b.monthlyGoal||0)+'</div></div><div><button class="btn-edit" onclick="editBrand(\''+b.id+'\')">✎</button><button class="btn-delete" onclick="deleteBrand(\''+b.id+'\')">×</button></div></div>'}).join('')}
+function openBrandModal(id){editingBrandId=id||null;var t=document.getElementById('brandModalTitle');if(id){var b=brands.find(function(x){return x.id===id});t.textContent='Редактировать бренд';document.getElementById('brandModalName').value=b.name;document.getElementById('brandModalPercent').value=b.percent||'';document.getElementById('brandModalGoal').value=b.monthlyGoal||''}else{t.textContent='Новый бренд';document.getElementById('brandModalName').value='';document.getElementById('brandModalPercent').value='';document.getElementById('brandModalGoal').value=''}document.getElementById('screen-brand').classList.add('active')}
+function closeBrandModal(){document.getElementById('screen-brand').classList.remove('active');editingBrandId=null}
+function saveBrand(){var name=document.getElementById('brandModalName').value.trim();var percent=parseFloat(document.getElementById('brandModalPercent').value);var goal=parseFloat(document.getElementById('brandModalGoal').value)||0;if(!name){showToast('Введите название','warn');return}if(isNaN(percent)||percent<=0){showToast('Укажи процент','warn');return}if(editingBrandId){var b=brands.find(function(x){return x.id===editingBrandId});b.name=name;b.percent=percent;b.monthlyGoal=goal}else{brands.push({id:'brand_'+Date.now(),name:name,percent:percent,monthlyGoal:goal})}saveBrands();renderBrandsList();renderBrandTabs();applyBrandPercent();render();closeBrandModal();showToast('Бренд сохранён','success')}
+function editBrand(id){openBrandModal(id)}
+function deleteBrand(id){if(!confirm('Удалить бренд?'))return;brands=brands.filter(function(b){return b.id!==id});saveBrands();if(currentBrandId===id){currentBrandId=brands.length>0?brands[0].id:null;localStorage.setItem('currentBrandId',currentBrandId)}renderBrandsList();renderBrandTabs();applyBrandPercent();render();showToast('Бренд удалён','success')}
+function savePlan(){plans[currentMonth()]=parseFloat(document.getElementById('inputPlan').value)||0;save();render();vibrateLight();showToast('План сохранён','success')}
+
+document.getElementById('btnAdd').onclick=addSale;
+document.getElementById('btnUpdate').onclick=updateSale;
+document.getElementById('btnEditCancel').onclick=closeEdit;
+document.getElementById('btnPlan').onclick=savePlan;
+document.getElementById('btnAddAD').onclick=addAD;
+document.getElementById('btnAddBrand').onclick=function(){openBrandModal()};
+document.getElementById('brandModalSave').onclick=saveBrand;
+document.getElementById('brandModalCancel').onclick=closeBrandModal;
+document.getElementById('btnBuyPro').onclick=showPremium;
+document.getElementById('btnActivate').onclick=function(){var k=document.getElementById('activationKeyInput').value.trim();var type=document.getElementById('activationKeyType').value;if(!k){showToast('Введите ключ','warn');return}activatePro(k,type)};
+document.getElementById('btnClosePremium').onclick=hidePremium;
+
+var screenOrder=['home','add','menu'];
+var historyDate=new Date();
+var editingId=null;
+document.getElementById('inputDate').value=today();
+document.getElementById('inputDate').max=today();
+document.getElementById('editDate').max=today();
+document.getElementById('adDate').value=today();
+document.getElementById('adDate').max=today();
+updateDateDisplay('inputDate','inputDateDisplay');
+updateDateDisplay('editDate','editDateDisplay');
+updateDateDisplay('adDate','adDateDisplay');
+document.getElementById('currentDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+renderBrandTabs();
+renderBrandsList();
+applyBrandPercent();
+render();
+updateDots();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>

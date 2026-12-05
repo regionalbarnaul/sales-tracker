@@ -1,37 +1,42 @@
-export default async function handler(req, res) {
-  const article = req.query.art;
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+serve(async (req) => {
+  const url = new URL(req.url);
+  const article = url.searchParams.get("art");
   
   if (!article) {
-    return res.status(200).json({ name: '' });
+    return new Response(JSON.stringify({ name: "" }), {
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+    });
   }
   
-  const url = `https://www.dns-shop.ru/product/${article}/`;
-  
   try {
-    const response = await fetch(url, {
+    const res = await fetch(`https://www.dns-shop.ru/product/${article}/`, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
-        'Accept': 'text/html,application/xhtml+xml'
-      },
-      redirect: 'follow'
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X)",
+        "Accept": "text/html"
+      }
     });
     
-    const html = await response.text();
+    const html = await res.text();
     
     let match = html.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
-    if (!match) match = html.match(/content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
     if (!match) match = html.match(/<title>([^<]+)<\/title>/i);
     
-    let name = '';
+    let name = "";
     if (match) {
       name = match[1].trim()
-        .replace(/^Купить\s+/i, '')
-        .replace(/\s*[-–—|].*$/, '')
+        .replace(/^Купить\s+/i, "")
+        .replace(/\s*[-–—|].*$/, "")
         .trim();
     }
     
-    res.status(200).json({ name: name });
+    return new Response(JSON.stringify({ name: name }), {
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+    });
   } catch (e) {
-    res.status(200).json({ name: '', error: e.message });
+    return new Response(JSON.stringify({ name: "", error: e.message }), {
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+    });
   }
-}
+});

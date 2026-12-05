@@ -159,66 +159,29 @@ function vib(){if(navigator.vibrate)navigator.vibrate([40,30,40])}
 function suc(){var e=document.getElementById('suc');e.classList.add('show');setTimeout(function(){e.classList.remove('show')},1000)}
 function udd(iid,did){var i=document.getElementById(iid),d=document.getElementById(did);if(!i||!d)return;var v=i.value;if(!v){d.textContent='Выбрать';return}if(v===td()){d.textContent='Сегодня';return}var p=v.split('-');d.textContent=p[2]+'.'+p[1]+'.'+p[0]}
 function gp(m){return P[m]||0}
-
-// ===== ОТЛАДКА =====
 var dbgLines=[];
-function log(msg){
-  var t=new Date().toLocaleTimeString('ru-RU');
-  dbgLines.push('['+t+'] '+msg);
-  if(dbgLines.length>40)dbgLines.shift();
-  var el=document.getElementById('dbg');
-  if(el)el.textContent=dbgLines.join('\n');
-}
+function log(msg){var t=new Date().toLocaleTimeString('ru-RU');dbgLines.push('['+t+'] '+msg);if(dbgLines.length>40)dbgLines.shift();var el=document.getElementById('dbg');if(el)el.textContent=dbgLines.join('\n')}
 document.getElementById('bdbg').onclick=function(){document.getElementById('dbg').classList.toggle('show')};
-
-// ===== ТРАНСЛИТ =====
 var tm={'sch':'щ','ch':'ч','yo':'ё','ye':'е','yu':'ю','ya':'я','zh':'ж','sh':'ш','aa':'ая','oo':'о','ee':'е','ii':'и','uu':'у','iy':'ий','yi':'ы','oc':'оч','ts':'ц','ks':'кс','st':'сть','ny':'нь','ly':'ль','a':'а','b':'б','v':'в','g':'г','d':'д','e':'е','z':'з','i':'и','j':'й','k':'к','l':'л','m':'м','n':'н','o':'о','p':'п','r':'р','s':'с','t':'т','u':'у','f':'ф','h':'х','c':'с','y':'ы','x':'кс','w':'в','q':'к'};
-function dsl(s){
-  if(!s)return'';
-  var ps=s.split(/[-_]/),r=[];
-  for(var i=0;i<ps.length;i++){
-    var p=ps[i];
-    if(/^[A-Z0-9]+$/i.test(p)&&p.length<15&&!/^[aeiou]/i.test(p)){r.push(p.toUpperCase());continue}
-    if(/[0-9]/.test(p)&&/[A-Za-z]/.test(p)){r.push(p.toUpperCase());continue}
-    var d='',j=0;
-    while(j<p.length){
-      var m=false;
-      for(var l=3;l>=1;l--){var sb=p.substr(j,l).toLowerCase();if(tm[sb]!==undefined){d+=tm[sb];j+=l;m=true;break}}
-      if(!m){d+=p[j];j++}
-    }
-    if(d.length>0)d=d.charAt(0).toUpperCase()+d.slice(1);
-    r.push(d)
-  }
-  return r.join(' ')
-}
-function ea(d){
-  var a=null,pr=null,sl=null;
-  var m=d.match(/dns-shop\.ru\/product\/([a-f0-9]+)\/([^\/\?\s]+)/i);
-  if(m){a=m[1];sl=m[2]}
-  else{m=d.match(/\/catalog\/i(\d+)\/(?:&(\d+))?/);if(m){a=m[1];if(m[2])pr=parseInt(m[2])}else if(/^\d{6,8}$/.test(d)){a=d}else{var m2=d.match(/(\d{6,8})/);if(m2)a=m2[1]}}
-  return{a:a,pr:pr,sl:sl}
-}
+function dsl(s){if(!s)return'';var ps=s.split(/[-_]/),r=[];for(var i=0;i<ps.length;i++){var p=ps[i];if(/^[A-Z0-9]+$/i.test(p)&&p.length<15&&!/^[aeiou]/i.test(p)){r.push(p.toUpperCase());continue}if(/[0-9]/.test(p)&&/[A-Za-z]/.test(p)){r.push(p.toUpperCase());continue}var d='',j=0;while(j<p.length){var m=false;for(var l=3;l>=1;l--){var sb=p.substr(j,l).toLowerCase();if(tm[sb]!==undefined){d+=tm[sb];j+=l;m=true;break}}if(!m){d+=p[j];j++}}if(d.length>0)d=d.charAt(0).toUpperCase()+d.slice(1);r.push(d)}return r.join(' ')}
+function ea(d){var a=null,pr=null,sl=null;var m=d.match(/dns-shop\.ru\/product\/([a-f0-9]+)\/([^\/\?\s]+)/i);if(m){a=m[1];sl=m[2]}else{m=d.match(/\/catalog\/i(\d+)\/(?:&(\d+))?/);if(m){a=m[1];if(m[2])pr=parseInt(m[2])}else if(/^\d{6,8}$/.test(d)){a=d}else{var m2=d.match(/(\d{6,8})/);if(m2)a=m2[1]}}return{a:a,pr:pr,sl:sl}}
 function wt(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})])}
-function cleanTitle(n){
-  if(!n)return'';
-  n=n.replace(/^Купить\s+/i,'');
-  n=n.replace(/\s*[-–—|].*$/,'');
-  return n.replace(/\s+/g,' ').trim();
-}
+function cleanTitle(n){if(!n)return'';n=n.replace(/^Купить\s+/i,'');n=n.replace(/\s*[-–—|].*$/,'');return n.replace(/\s+/g,' ').trim()}
 
-// ===== МЕТОД 1: MICROLINK (самый надёжный) =====
+// Метод 1: Microlink с РЕНДЕРИНГОМ JS
 async function m1(a){
-  log('M1 microlink: '+a);
+  log('M1 microlink+render: '+a);
   try{
-    var r=await wt(fetch('https://api.microlink.io/?url='+encodeURIComponent('https://www.dns-shop.ru/product/'+a+'/')+'&meta'),15000);
+    var r=await wt(fetch('https://api.microlink.io/?url='+encodeURIComponent('https://www.dns-shop.ru/product/'+a+'/')+'&meta&render=true&timeout=30000'),20000);
     log('M1 status='+r.status);
     if(!r.ok)return null;
     var d=await r.json();
-    log('M1 resp: '+JSON.stringify(d).substring(0,200));
+    log('M1 resp: '+JSON.stringify(d).substring(0,300));
     if(d&&d.data&&d.data.title){
       var n=cleanTitle(d.data.title);
-      log('M1 title: '+n);
-      if(n.length>4&&n.length<200)return n;
+      log('M1 title='+n);
+      // Проверяем что title не просто артикул
+      if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n;
     }
     if(d&&d.data&&d.data.description){
       var n=cleanTitle(d.data.description);
@@ -228,54 +191,56 @@ async function m1(a){
   return null;
 }
 
-// ===== МЕТОД 2: allorigins + og:title =====
+// Метод 2: Jina с рендерингом
 async function m2(a){
-  log('M2 allorigins');
+  log('M2 jina+render');
+  try{
+    var r=await wt(fetch('https://r.jina.ai/https://www.dns-shop.ru/product/'+a+'/',{headers:{'Accept':'text/markdown','X-Render':'true','X-Timeout':'30'}}),20000);
+    log('M2 status='+r.status);
+    if(!r.ok)return null;
+    var t=await r.text();
+    log('M2 len='+t.length+' first='+t.substring(0,200));
+    var m=t.match(/^Title:\s*(.+)$/im);
+    if(m){var n=cleanTitle(m[1]);log('M2 title='+n);if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n}
+    // Ищем первое H1
+    m=t.match(/^#\s+(.+)$/m);
+    if(m){var n=cleanTitle(m[1]);if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n}
+  }catch(e){log('M2 ERR: '+e.message)}
+  return null;
+}
+
+// Метод 3: allorigins + og:title
+async function m3(a){
+  log('M3 allorigins');
   try{
     var r=await wt(fetch('https://api.allorigins.win/get?url='+encodeURIComponent('https://www.dns-shop.ru/product/'+a+'/')),15000);
     if(!r.ok)return null;
     var d=await r.json();
     var h=d.contents||'';
-    log('M2 html len='+h.length);
-    // og:title
-    var m=h.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
-    if(!m)m=h.match(/content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
-    if(m){var n=cleanTitle(m[1]);log('M2 og:title='+n);if(n.length>4&&n.length<200)return n}
-    // <title>
-    m=h.match(/<title>([^<]+)<\/title>/i);
-    if(m){var n=cleanTitle(m[1]);if(n.length>4&&n.length<200)return n}
-    // canonical -> транслит
-    m=h.match(/dns-shop\.ru\/product\/[a-f0-9]+\/([a-z][a-z0-9-]{8,})/i);
-    if(m){var n=dsl(m[1]);log('M2 slug='+n);if(n&&n.length>3)return n}
-  }catch(e){log('M2 ERR: '+e.message)}
-  return null;
-}
-
-// ===== МЕТОД 3: codetabs =====
-async function m3(a){
-  log('M3 codetabs');
-  try{
-    var r=await wt(fetch('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent('https://www.dns-shop.ru/product/'+a+'/')),15000);
-    if(!r.ok)return null;
-    var h=await r.text();
     log('M3 html len='+h.length);
     var m=h.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
-    if(m){var n=cleanTitle(m[1]);if(n.length>4&&n.length<200)return n}
+    if(!m)m=h.match(/content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
+    if(m){var n=cleanTitle(m[1]);log('M3 og:title='+n);if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n}
+    m=h.match(/<title>([^<]+)<\/title>/i);
+    if(m){var n=cleanTitle(m[1]);if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n}
     m=h.match(/dns-shop\.ru\/product\/[a-f0-9]+\/([a-z][a-z0-9-]{8,})/i);
-    if(m){var n=dsl(m[1]);if(n&&n.length>3)return n}
+    if(m){var n=dsl(m[1]);log('M3 slug='+n);if(n&&n.length>3)return n}
   }catch(e){log('M3 ERR: '+e.message)}
   return null;
 }
 
-// ===== МЕТОД 4: jina =====
+// Метод 4: codetabs
 async function m4(a){
-  log('M4 jina');
+  log('M4 codetabs');
   try{
-    var r=await wt(fetch('https://r.jina.ai/https://www.dns-shop.ru/product/'+a+'/'),15000);
+    var r=await wt(fetch('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent('https://www.dns-shop.ru/product/'+a+'/')),15000);
     if(!r.ok)return null;
-    var t=await r.text();
-    var m=t.match(/^Title:\s*(.+)$/im);
-    if(m){var n=cleanTitle(m[1]);log('M4='+n);if(n.length>4&&n.length<200)return n}
+    var h=await r.text();
+    log('M4 html len='+h.length);
+    var m=h.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
+    if(m){var n=cleanTitle(m[1]);if(n.length>4&&n.length<200&&!/^\d+$/.test(n))return n}
+    m=h.match(/dns-shop\.ru\/product\/[a-f0-9]+\/([a-z][a-z0-9-]{8,})/i);
+    if(m){var n=dsl(m[1]);if(n&&n.length>3)return n}
   }catch(e){log('M4 ERR: '+e.message)}
   return null;
 }
@@ -308,7 +273,7 @@ async function hq(d){
   var n=await fn(r.a);
   f.placeholder='Название товара';
   if(n){f.value=n;toast('✅ '+n.substring(0,40),'ok')}
-  else{f.value='';toast('Не нашёл — смотри логи в Меню','w');setTimeout(function(){f.focus()},300)}
+  else{f.value='';toast('Не нашёл — смотри логи','w');setTimeout(function(){f.focus()},300)}
 }
 
 function as(){var d=document.getElementById('id').value||td();if(d>td()){toast('Дата в будущем','w');return}var n=document.getElementById('in').value.trim(),q=parseInt(document.getElementById('iq').value)||1,pr=parseFloat(document.getElementById('is').value)||0,p=parseFloat(document.getElementById('ip').value);if(isNaN(p)||p<=0){toast('Укажи процент','w');return}if(!n){toast('Заполни товар','w');return}if(pr<=0){toast('Укажи цену','w');return}var sm=pr*q,co=sm*p/100,b=gb();S.push({id:Date.now(),b:b?b.id:null,d:d,n:n,q:q,s:sm,p:p,c:co});sv();document.getElementById('in').value='';document.getElementById('is').value='';document.getElementById('iq').value='1';abp();document.getElementById('id').value=td();udd('id','idd');ding();suc();vib();toast('Сохранено','ok');r();ss(0)}
